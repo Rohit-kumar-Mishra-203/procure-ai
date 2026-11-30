@@ -16,7 +16,10 @@ INR_RE = re.compile(
 )
 # pack size in a title: "5 L", "10kg", "500 ml"
 PACK_RE = re.compile(rf"\b({NUM})\s*({UNITS})\b", re.I)
-
+# ambiguous packs: "5L + 1L", "combo", "pack of 2", "2 x 1L"
+AMBIGUOUS_RE = re.compile(r"\+|\bcombo\b|\bpack of\b|\b\d+\s?x\s?\d", re.I)
+# unit stated near the price: "/kg", "per kg"
+UNIT_AFTER_RE = re.compile(rf"(?:/|\bper\b)\s*({UNITS})\b", re.I)
 
 def _to_number(s: str) -> float | None:
     try:
@@ -36,14 +39,20 @@ def parse_price(c: SupplierCandidate) -> tuple[float, str] | None:
     if amount is None or amount <= 0:
         return None
     unit = (m.group(2) or "").lower()
+    if not unit:
+        u = UNIT_AFTER_RE.search(text)
+        unit = u.group(1).lower() if u else ""
 
     if unit and unit in UNIT_MAP:
         # price is quoted per unit, e.g. ₹800/quintal
         base_unit, factor = UNIT_MAP[unit]
         return amount / factor, base_unit
 
+    if AMBIGUOUS_RE.search(c.title):
+        return None  # ambiguous pack, so don't guess
+
     # price is for a whole pack, so read the pack size from the title
-    p = PACK_RE.search(c.title)
+    p = PACK_RE.search(f"{c.title} {c.snippet or ''}")
     if p and p.group(2).lower() in UNIT_MAP:
         qty = _to_number(p.group(1))
         base_unit, factor = UNIT_MAP[p.group(2).lower()]
