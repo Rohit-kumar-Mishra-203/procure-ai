@@ -20,6 +20,15 @@ class ExtractionResult(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     questions: list[str] = Field(default_factory=list)
     
+
+class SupplierDetails(BaseModel):
+    availability: str | None = None
+    min_order: str | None = None
+    delivery_terms: str | None = None
+    specs: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    address: str | None = None
     
     
 class SupplierCandidate(BaseModel):
@@ -31,6 +40,7 @@ class SupplierCandidate(BaseModel):
     price_text: str | None = None   # raw, like "₹1,250"
     source: str | None = None       # seller name from Shopping results
     rating: float | None = None
+    details: SupplierDetails | None = None
     price_per_base: float | None = None   # price per kg / per l / per pc
     price_base_unit: str | None = None
     kind: str = "seller"   # seller | directory | price_info
