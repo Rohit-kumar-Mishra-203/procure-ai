@@ -37,6 +37,8 @@ def classify(c: SupplierCandidate) -> str:
         return "blocked"
     if _in(c.domain, DIRECTORIES):
         return "directory"
+    if any(h in c.domain for h in WHOLESALE_HINTS):
+        return "seller"
     if _in(c.domain, PRICE_INFO) or any(w in c.title.lower() for w in PRICE_INFO_WORDS):
         return "price_info"
     return "seller"

@@ -45,4 +45,43 @@ class SupplierCandidate(BaseModel):
     price_base_unit: str | None = None
     kind: str = "seller"   # seller | directory | price_info
     rating_count: int | None = None
-    origin: str                     # "shopping" or "organic"    
+    origin: str                     # "shopping" or "organic"  
+    
+    
+    
+class RankedSupplier(BaseModel):
+    domain: str
+    title: str
+    link: str
+    price_type: str
+    price_status: str                 # ok | outlier | no price | ...
+    price_per_base: float | None = None
+    base_unit: str | None = None
+    est_total: float | None = None
+    rating: float | None = None
+    rating_count: int | None = None
+    score: float = 0
+    reasons: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    details: SupplierDetails | None = None
+
+
+class ItemReport(BaseModel):
+    item: LineItem
+    city: str
+    typical_price: float | None = None
+    typical_by_type: dict[str, float] = Field(default_factory=dict)
+    benchmark_range: tuple[float, float] | None = None
+    suppliers: list[RankedSupplier] = Field(default_factory=list)
+
+
+class ResearchReport(BaseModel):
+    city: str
+    generated_at: str
+    assumptions: list[str] = Field(default_factory=list)
+    questions: list[str] = Field(default_factory=list)
+    items: list[ItemReport] = Field(default_factory=list)
+    disclaimer: str = (
+        "Prices come from public listings and are indicative, not firm quotes. "
+        "Confirm price, stock and delivery with the supplier before ordering."
+    )

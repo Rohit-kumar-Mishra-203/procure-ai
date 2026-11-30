@@ -27,6 +27,12 @@ for item in result.items:
 
     # 3) reliability labels and trimmed median
     med, status = assess(good, item.base_unit)
+    from statistics import median as _m
+    for label in ("wholesale", "directory quote", "retail"):
+        vals = [c.price_per_base for c in good
+                if status[c.link] == "ok" and price_type(c) == label]
+        if vals:
+            print(f"{label:16}: median {_m(vals):.1f}/{item.base_unit} ({len(vals)} rows)")
 
     bench = [
         c.price_per_base
