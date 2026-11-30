@@ -31,5 +31,8 @@ class SupplierCandidate(BaseModel):
     price_text: str | None = None   # raw, like "₹1,250"
     source: str | None = None       # seller name from Shopping results
     rating: float | None = None
+    price_per_base: float | None = None   # price per kg / per l / per pc
+    price_base_unit: str | None = None
+    kind: str = "seller"   # seller | directory | price_info
     rating_count: int | None = None
     origin: str                     # "shopping" or "organic"    

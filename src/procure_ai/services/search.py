@@ -51,7 +51,7 @@ def search_item(item: LineItem, city: str) -> list[SupplierCandidate]:
                         item_name=item.name,
                         title=s.get("title", ""),
                         link=link,
-                        domain=_domain(link),
+                        domain=(s.get("source") or _domain(link)).lower(),
                         price_text=s.get("price"),
                         source=s.get("source"),
                         rating=s.get("rating"),
@@ -83,6 +83,7 @@ def search_item(item: LineItem, city: str) -> list[SupplierCandidate]:
                 print(f"[organic search failed] {e}")
 
     return dedupe(candidates)
+
 
 
 def dedupe(items: list[SupplierCandidate]) -> list[SupplierCandidate]:
