@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     serper_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"  # verify in Groq console
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/procure"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
