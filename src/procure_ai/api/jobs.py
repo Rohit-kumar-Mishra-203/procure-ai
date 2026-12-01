@@ -1,13 +1,13 @@
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from procure_ai.config import settings
 from procure_ai.deps import CurrentUser, DbDep
 from procure_ai.models.db_models import Job
-from procure_ai.services.jobs import run_job
+from procure_ai.task_queue import enqueue_job
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -37,9 +37,7 @@ class JobOut(BaseModel):
 
 
 @router.post("", response_model=JobCreated, status_code=status.HTTP_202_ACCEPTED)
-def create_job(
-    req: ResearchRequest, background: BackgroundTasks, user: CurrentUser, db: DbDep
-):
+def create_job(req: ResearchRequest, user: CurrentUser, db: DbDep):
     since = datetime.now(UTC) - timedelta(days=1)
     used = db.scalar(
         select(func.count()).select_from(Job).where(
@@ -51,10 +49,21 @@ def create_job(
             status.HTTP_429_TOO_MANY_REQUESTS,
             f"Daily limit of {settings.max_jobs_per_day} research jobs reached",
         )
+
     job = Job(user_id=user.id, input_text=req.text, city=req.city.strip())
     db.add(job)
     db.commit()
-    background.add_task(run_job, job.id)
+
+    try:
+        enqueue_job(job.id)
+    except Exception:  # noqa: BLE001 - Redis down: don't leave a job waiting forever
+        job.status = "failed"
+        job.error = "The job queue is unavailable. Please try again shortly."
+        db.commit()
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Job queue unavailable, try again shortly"
+        ) from None
+
     return JobCreated(job_id=job.id, status=job.status)
 
 

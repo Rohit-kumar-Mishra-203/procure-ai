@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     access_token_minutes: int = 60
     max_jobs_per_day: int = 20
 
+    redis_url: str = "redis://localhost:6379/0"
+    job_timeout_seconds: int = 900  # hard limit per research job
+    stuck_job_minutes: int = 15  # "running" longer than this is treated as crashed
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @field_validator("database_url", mode="before")

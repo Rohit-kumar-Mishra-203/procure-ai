@@ -21,6 +21,8 @@ dependencies = [
     "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
+    "redis>=8.2.0",
+    "rq>=3.0.1",
     "sqlalchemy>=2",
     "uvicorn[standard]>=0.55.0",
 ]
