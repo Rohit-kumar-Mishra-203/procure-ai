@@ -9,19 +9,35 @@ _SCHEME_RE = re.compile(r"postgres(?:ql)?(?:\+\w+)?://", re.IGNORECASE)
 class Settings(BaseSettings):
     groq_api_key: str = ""
     serper_api_key: str = ""
-    groq_model: str = "openai/gpt-oss-120b"  # verify in Groq console
+    groq_model: str = "llama-3.3-70b-versatile"  # verify in Groq console
     database_url: str = ""
 
     jwt_secret: str = ""
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60
-    max_jobs_per_day: int = 20
 
     redis_url: str = "redis://localhost:6379/0"
-    job_timeout_seconds: int = 900  # hard limit per research job
-    stuck_job_minutes: int = 15  # "running" longer than this is treated as crashed
+    job_timeout_seconds: int = 900
+    stuck_job_minutes: int = 15
+
+    # usage controls
+    max_jobs_per_day: int = 20
+    max_active_jobs: int = 3  # queued + running at once, per user
+    monthly_token_cap: int = 3_000_000  # Groq prompt + completion tokens, per user
+    monthly_serper_cap: int = 1_500  # Serper calls, per user
+
+    environment: str = "development"  # set ENVIRONMENT=production when deployed
+    cors_origins: str = "http://localhost:3000"  # comma-separated
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment.lower() == "production"
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -29,7 +45,7 @@ class Settings(BaseSettings):
         v = (v or "").strip()
         m = _SCHEME_RE.search(v)
         if not m:
-            return v  # the check below reports a clear error
+            return v
         v = v[m.start():]
         v = v.strip().strip("'\"\u2018\u2019\u201c\u201d")
         v = "postgresql+psycopg://" + v.split("://", 1)[1]
