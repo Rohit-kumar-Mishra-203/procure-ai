@@ -1,8 +1,7 @@
 import re
-
-from procure_ai.models.schemas import SupplierCandidate
 from urllib.parse import urlparse
 
+from procure_ai.models.schemas import SupplierCandidate
 
 BLOCKED = {
     "youtube.com", "facebook.com", "instagram.com", "pinterest.com",
@@ -17,28 +16,26 @@ PRICE_INFO = {
     "oneindia.com", "kisandeals.com", "commodityonline.com",
     "maikisaan.com", "indianpotato.com", "acrop.app",
 }
-PRICE_INFO_WORDS = ("rate today", "bhav", "price today", "rate/price", "apmc", "mandi rate")
+PRICE_INFO_WORDS = (
+    "rate today", "bhav", "price today", "rate/price", "apmc", "mandi rate",
+)
 
 OTHER_CITIES = [
     "mumbai", "delhi", "bengaluru", "bangalore", "ahmedabad", "kolkata",
     "chennai", "hyderabad", "pune", "lucknow", "surat", "indore",
+    "gurugram", "gurgaon", "asansol", "bhilai", "bhailai", "dhaulpur",
+    "noida", "ghaziabad", "nagpur", "patna", "kanpur", "thane", "vadodara",
+    "coimbatore", "kochi", "bhopal", "ludhiana", "chandigarh",
 ]
 BAD_WORDS = ["seed", "sweet", "powder", "chips", "wafer", "flour"]
-LB_RE = re.compile(r"\b\d+\s?lbs?\b", re.I)
+LB_RE = re.compile(r"\b\d+\s?lbs?\b", re.IGNORECASE)
 
 WHOLESALE_HINTS = ("hyperpure", "lotswholesale", "udaan", "ninjacart")
+RETAIL_APPS = (
+    "bigbasket", "blinkit", "zepto", "jiomart", "amazon", "flipkart",
+    "dmart", "swiggy", "countrydelight", "starquik", "farmlokal",
+)
 
-
-
-def _slug_text(c: SupplierCandidate) -> str:
-    return f"{c.title} {urlparse(c.link).path}".lower()
-
-
-def wrong_city(c: SupplierCandidate, city: str) -> bool:
-    text = _slug_text(c)
-    if city.lower() in text:
-        return False
-    return any(x in text for x in OTHER_CITIES)
 
 def _in(domain: str, group: set[str]) -> bool:
     """Match exact domain or any subdomain (m.indiamart.com, dir.indiamart.com)."""
@@ -50,11 +47,24 @@ def classify(c: SupplierCandidate) -> str:
         return "blocked"
     if _in(c.domain, DIRECTORIES):
         return "directory"
+    # known wholesalers are sellers, never news/benchmark pages
     if any(h in c.domain for h in WHOLESALE_HINTS):
         return "seller"
     if _in(c.domain, PRICE_INFO) or any(w in c.title.lower() for w in PRICE_INFO_WORDS):
         return "price_info"
     return "seller"
+
+
+def _slug_text(c: SupplierCandidate) -> str:
+    return f"{c.title} {urlparse(c.link).path}".lower()
+
+
+def wrong_city(c: SupplierCandidate, city: str) -> bool:
+    """True if the title or URL names a different city and not the user's city."""
+    text = _slug_text(c)
+    if city.lower() in text:
+        return False
+    return any(x in text for x in OTHER_CITIES)
 
 
 def is_relevant(c: SupplierCandidate, item_name: str, city: str, spec: str | None) -> bool:
@@ -69,11 +79,8 @@ def is_relevant(c: SupplierCandidate, item_name: str, city: str, spec: str | Non
     # drop US-style pound packs
     if LB_RE.search(title):
         return False
-    # drop results for other cities (only if the title names one)
-    mentioned = [x for x in OTHER_CITIES if x in title]
-    if mentioned and city.lower() not in title:
-        return False
-    return True
+    # drop results for other cities
+    return not wrong_city(c, city)
 
 
 def clean(candidates, item_name: str, city: str, spec: str | None = None):
@@ -90,11 +97,13 @@ def clean(candidates, item_name: str, city: str, spec: str | None = None):
 
 
 def price_type(c: SupplierCandidate) -> str:
-    """Heuristic label so different kinds of prices are never mixed up."""
+    """Label so different kinds of prices are never mixed up."""
     if c.kind == "price_info":
         return "benchmark"
     if c.kind == "directory":
         return "directory quote"
     if any(h in c.domain for h in WHOLESALE_HINTS):
         return "wholesale"
-    return "retail"
+    if any(h in c.domain for h in RETAIL_APPS):
+        return "retail"
+    return "supplier"  # farms, exporters, small direct sellers

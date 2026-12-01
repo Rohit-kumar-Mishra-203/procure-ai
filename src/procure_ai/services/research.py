@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from statistics import median
 
 from procure_ai.agents.extractor import extract_items
@@ -16,22 +16,29 @@ from procure_ai.services.pricing import parse_price
 from procure_ai.services.ranking import assess
 from procure_ai.services.search import search_item
 
-TYPE_POINTS = {"wholesale": 20, "directory quote": 12, "retail": 10}
+TYPE_POINTS = {"wholesale": 20, "supplier": 18, "directory quote": 12, "retail": 10}
+PRICE_TYPES = ("wholesale", "supplier", "directory quote", "retail")
 
 
 def score_supplier(
-    c: SupplierCandidate, ptype: str, status: str, med: float | None, city: str
+    c: SupplierCandidate,
+    ptype: str,
+    status: str,
+    ref: float | None,
+    city: str,
 ) -> tuple[float, list[str], list[str]]:
     reasons: list[str] = []
     warnings: list[str] = []
     score = 0.0
 
-    # price: 0-50 points, best at 20% below typical, zero at 60% above
-    if status == "ok" and c.price_per_base and med:
-        ratio = c.price_per_base / med
+    # price: 0-50 points, best at 20% below the typical price for its own type
+    if status == "ok" and c.price_per_base and ref:
+        ratio = c.price_per_base / ref
         score += max(0.0, min(50.0, 50 * (1.6 - ratio) / 0.8))
         pct = abs(1 - ratio) * 100
-        reasons.append(f"{pct:.0f}% {'below' if ratio < 1 else 'above'} typical price")
+        reasons.append(
+            f"{pct:.0f}% {'below' if ratio < 1 else 'above'} typical {ptype} price"
+        )
     elif status == "outlier":
         warnings.append("Price looks unreliable, excluded from ranking")
     elif status == "no price":
@@ -93,15 +100,14 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
     for c in targets:
         c.details = enrich(c)
 
-    typical_by_type: dict[str, float] = {}
-    for label in ("wholesale", "directory quote", "retail"):
-        vals = [
-            c.price_per_base
-            for c in good
-            if status[c.link] == "ok" and price_type(c) == label and c.price_per_base
-        ]
-        if vals:
-            typical_by_type[label] = round(median(vals), 2)
+    # typical price per type, computed BEFORE scoring
+    type_vals: dict[str, list[float]] = {}
+    for c in good:
+        if status[c.link] == "ok" and c.price_per_base:
+            type_vals.setdefault(price_type(c), []).append(c.price_per_base)
+    typical_by_type = {
+        t: round(median(v), 2) for t, v in type_vals.items() if t in PRICE_TYPES
+    }
 
     bench = [
         c.price_per_base
@@ -117,8 +123,21 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
             continue
         ptype = price_type(c)
         s = status[c.link]
-        score, reasons, warnings = score_supplier(c, ptype, s, med, city)
+
+        # compare with its own type when we have 2+ rows, else the overall median
+        if len(type_vals.get(ptype, [])) >= 2:
+            ref = typical_by_type.get(ptype)
+        else:
+            ref = med
+
+        score, reasons, warnings = score_supplier(c, ptype, s, ref, city)
         usable = s == "ok" and c.price_per_base is not None
+        price = round(c.price_per_base, 2) if usable and c.price_per_base else None
+        est_total = (
+            round(c.price_per_base * item.base_quantity)
+            if usable and c.price_per_base and item.base_quantity
+            else None
+        )
         suppliers.append(
             RankedSupplier(
                 domain=c.domain,
@@ -126,11 +145,9 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
                 link=c.link,
                 price_type=ptype,
                 price_status=s,
-                price_per_base=round(c.price_per_base, 2) if usable and c.price_per_base else None,
+                price_per_base=price,
                 base_unit=c.price_base_unit if usable else None,
-                est_total=round(c.price_per_base * item.base_quantity)
-                if usable and c.price_per_base and item.base_quantity
-                else None,
+                est_total=est_total,
                 rating=c.rating,
                 rating_count=c.rating_count,
                 score=round(score, 1),
@@ -155,7 +172,7 @@ def run_research(text: str, city: str, enrich_top: int = 8) -> ResearchReport:
     extraction = extract_items(text)
     return ResearchReport(
         city=city,
-        generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        generated_at=datetime.now(UTC).isoformat(timespec="seconds"),
         assumptions=extraction.assumptions,
         questions=extraction.questions,
         items=[research_item(i, city, enrich_top) for i in extraction.items],
