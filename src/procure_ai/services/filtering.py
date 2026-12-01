@@ -1,6 +1,8 @@
 import re
 
 from procure_ai.models.schemas import SupplierCandidate
+from urllib.parse import urlparse
+
 
 BLOCKED = {
     "youtube.com", "facebook.com", "instagram.com", "pinterest.com",
@@ -26,6 +28,17 @@ LB_RE = re.compile(r"\b\d+\s?lbs?\b", re.I)
 
 WHOLESALE_HINTS = ("hyperpure", "lotswholesale", "udaan", "ninjacart")
 
+
+
+def _slug_text(c: SupplierCandidate) -> str:
+    return f"{c.title} {urlparse(c.link).path}".lower()
+
+
+def wrong_city(c: SupplierCandidate, city: str) -> bool:
+    text = _slug_text(c)
+    if city.lower() in text:
+        return False
+    return any(x in text for x in OTHER_CITIES)
 
 def _in(domain: str, group: set[str]) -> bool:
     """Match exact domain or any subdomain (m.indiamart.com, dir.indiamart.com)."""
