@@ -18,6 +18,7 @@ from procure_ai.services.search import search_item
 
 TYPE_POINTS = {"wholesale": 20, "supplier": 18, "directory quote": 12, "retail": 10}
 PRICE_TYPES = ("wholesale", "supplier", "directory quote", "retail")
+MIN_ROWS_PER_TYPE = 3  # need this many priced rows before using a per-type reference
 
 
 def score_supplier(
@@ -36,9 +37,12 @@ def score_supplier(
         ratio = c.price_per_base / ref
         score += max(0.0, min(50.0, 50 * (1.6 - ratio) / 0.8))
         pct = abs(1 - ratio) * 100
-        reasons.append(
-            f"{pct:.0f}% {'below' if ratio < 1 else 'above'} typical {ptype} price"
-        )
+        if pct < 3:
+            reasons.append(f"In line with typical {ptype} price")
+        else:
+            reasons.append(
+                f"{pct:.0f}% {'below' if ratio < 1 else 'above'} typical {ptype} price"
+            )
     elif status == "outlier":
         warnings.append("Price looks unreliable, excluded from ranking")
     elif status == "no price":
@@ -50,7 +54,10 @@ def score_supplier(
         warnings.append("Directory listing, price is indicative")
     if ptype == "retail":
         warnings.append("Retail pack pricing, a bulk quote may be lower")
+
+    # Google Shopping redirect links cannot be ordered from directly
     if "google.com/search" in c.link:
+        score -= 15
         warnings.append("Google Shopping link, open it to see the seller")
 
     # reviews: 8 points
@@ -76,6 +83,7 @@ def score_supplier(
         if d.delivery_terms:
             score += 4
             if city.lower() not in d.delivery_terms.lower():
+                score -= 10
                 warnings.append(f"Confirm delivery to {city}: {d.delivery_terms}")
 
     return max(0.0, min(100.0, score)), reasons, warnings
@@ -124,8 +132,8 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
         ptype = price_type(c)
         s = status[c.link]
 
-        # compare with its own type when we have 2+ rows, else the overall median
-        if len(type_vals.get(ptype, [])) >= 2:
+        # compare with its own type when it has enough rows, else the overall median
+        if len(type_vals.get(ptype, [])) >= MIN_ROWS_PER_TYPE:
             ref = typical_by_type.get(ptype)
         else:
             ref = med

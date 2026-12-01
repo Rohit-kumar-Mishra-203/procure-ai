@@ -15,10 +15,12 @@ DIRECTORIES = {
 PRICE_INFO = {
     "oneindia.com", "kisandeals.com", "commodityonline.com",
     "maikisaan.com", "indianpotato.com", "acrop.app",
+    "ceicdata.com", "krashimitra.in",
 }
 PRICE_INFO_WORDS = (
     "rate today", "bhav", "price today", "rate/price", "apmc", "mandi rate",
 )
+PRICE_INFO_PATHS = ("/bhav", "/mandi", "/rates", "/price-today", "/prices/")
 
 OTHER_CITIES = [
     "mumbai", "delhi", "bengaluru", "bangalore", "ahmedabad", "kolkata",
@@ -34,6 +36,7 @@ WHOLESALE_HINTS = ("hyperpure", "lotswholesale", "udaan", "ninjacart")
 RETAIL_APPS = (
     "bigbasket", "blinkit", "zepto", "jiomart", "amazon", "flipkart",
     "dmart", "swiggy", "countrydelight", "starquik", "farmlokal",
+    "hariyalibasket",
 )
 
 
@@ -50,7 +53,12 @@ def classify(c: SupplierCandidate) -> str:
     # known wholesalers are sellers, never news/benchmark pages
     if any(h in c.domain for h in WHOLESALE_HINTS):
         return "seller"
-    if _in(c.domain, PRICE_INFO) or any(w in c.title.lower() for w in PRICE_INFO_WORDS):
+    path = urlparse(c.link).path.lower()
+    if (
+        _in(c.domain, PRICE_INFO)
+        or any(w in c.title.lower() for w in PRICE_INFO_WORDS)
+        or any(p in path for p in PRICE_INFO_PATHS)
+    ):
         return "price_info"
     return "seller"
 
