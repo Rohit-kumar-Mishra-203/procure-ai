@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     groq_model: str = "openai/gpt-oss-120b"  # verify in Groq console
     database_url: str = ""
 
+    jwt_secret: str = ""
+    jwt_algorithm: str = "HS256"
+    access_token_minutes: int = 60
+    max_jobs_per_day: int = 20
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @field_validator("database_url", mode="before")
@@ -21,13 +26,9 @@ class Settings(BaseSettings):
         m = _SCHEME_RE.search(v)
         if not m:
             return v  # the check below reports a clear error
-        # drop anything before the scheme (stray text, quotes, invisible characters)
         v = v[m.start():]
-        # drop trailing quotes/spaces
         v = v.strip().strip("'\"\u2018\u2019\u201c\u201d")
-        # use the psycopg driver we installed
         v = "postgresql+psycopg://" + v.split("://", 1)[1]
-        # psycopg does not need this Neon extra
         v = v.replace("&channel_binding=require", "").replace(
             "channel_binding=require&", ""
         )
@@ -42,6 +43,8 @@ class Settings(BaseSettings):
                 "DATABASE_URL in .env does not contain a postgresql:// URL. "
                 "Run: uv run python -m procure_ai.env_check"
             )
+        if len(self.jwt_secret) < 32:
+            raise ValueError("JWT_SECRET must be set in .env and be at least 32 characters")
         return self
 
 
