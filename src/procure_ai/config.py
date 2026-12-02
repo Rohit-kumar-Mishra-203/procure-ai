@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     monthly_token_cap: int = 3_000_000  # Groq prompt + completion tokens, per user
     monthly_serper_cap: int = 1_500  # Serper calls, per user
 
+    # caching (0 turns a cache off)
+    search_cache_hours: int = 12
+    page_cache_hours: int = 24
+
     environment: str = "development"  # set ENVIRONMENT=production when deployed
     cors_origins: str = "http://localhost:3000"  # comma-separated
 

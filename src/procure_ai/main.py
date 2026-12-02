@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from procure_ai import rate_limit
 from procure_ai.agents.extractor import extract_items
-from procure_ai.api import auth, jobs, usage
+from procure_ai.api import auth, jobs, usage, feedback
 from procure_ai.config import settings
 from procure_ai.deps import CurrentUser
 from procure_ai.models.schemas import ExtractionResult
@@ -69,6 +69,7 @@ async def observe(request: Request, call_next):
 app.include_router(auth.router)
 app.include_router(jobs.router)
 app.include_router(usage.router)
+app.include_router(feedback.router)
 
 
 class ExtractRequest(BaseModel):

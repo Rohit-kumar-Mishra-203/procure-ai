@@ -2,6 +2,7 @@ from urllib.parse import urlparse
 
 import httpx
 
+from procure_ai import cache
 from procure_ai.config import settings
 from procure_ai.models.schemas import LineItem, SupplierCandidate
 from procure_ai.usage import record_serper
@@ -18,14 +19,12 @@ def build_queries(item: LineItem, city: str) -> tuple[str | None, list[str]]:
     base = f"{brand}{item.name}{spec}".strip()
 
     if item.category == "packed":
-        # exact product: structured shopping prices work well here
         return base, [
             f"{base} price India",
             f"buy {base} online",
             f"{base} wholesale dealer {city}",
         ]
     if item.category == "loose":
-        # commodities: skip shopping (junk), look for wholesalers and mandi rates
         return None, [
             f"buy {base} {qty} price {city}",
             f"{base} wholesale supplier {city}",
@@ -49,6 +48,11 @@ def _domain(url: str) -> str:
 
 
 def _post(client: httpx.Client, endpoint: str, query: str) -> dict:
+    raw = f"{endpoint}|{query.strip().lower()}"
+    hit = cache.get_json("serper", raw)
+    if isinstance(hit, dict):
+        return hit  # cached: no Serper credit used
+
     r = client.post(
         f"{SERPER_URL}/{endpoint}",
         headers=HEADERS,
@@ -57,7 +61,9 @@ def _post(client: httpx.Client, endpoint: str, query: str) -> dict:
     )
     record_serper()  # counted even if it errors, to be conservative
     r.raise_for_status()
-    return r.json()
+    data = r.json()
+    cache.set_json("serper", raw, data, settings.search_cache_hours * 3600)
+    return data
 
 
 def search_item(item: LineItem, city: str) -> list[SupplierCandidate]:

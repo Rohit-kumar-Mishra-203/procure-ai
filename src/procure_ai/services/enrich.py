@@ -7,8 +7,10 @@ import httpx
 from bs4 import BeautifulSoup
 from groq import Groq
 
+from procure_ai import cache
 from procure_ai.config import settings
 from procure_ai.models.schemas import SupplierCandidate, SupplierDetails
+from procure_ai.usage import record_groq, record_page
 
 client = Groq(api_key=settings.groq_api_key)
 UA = "ProcureAIBot/0.1 (price comparison research)"
@@ -17,7 +19,7 @@ UA = "ProcureAIBot/0.1 (price comparison research)"
 SKIP_DOMAINS = (
     "amazon.", "flipkart.com", "jiomart.com", "zepto", "bigbasket.com",
     "blinkit.com", "dmart.in", "swiggy.com", "indiamart.com", "tradeindia.com",
-    "justdial.com", "exportersindia.com", "hyperpure.com",
+    "justdial.com", "exportersindia.com", "hyperpure.com", "google.com",
 )
 
 PHONE_RE = re.compile(r"(?:\+91[\s-]?|0)?[6-9]\d{9}")
@@ -62,6 +64,7 @@ def fetch_text(url: str) -> str | None:
             return None
     except httpx.HTTPError:
         return None
+    record_page()
     soup = BeautifulSoup(r.text[:600_000], "html.parser")
     for tag in soup(["script", "style", "noscript", "svg", "iframe"]):
         tag.decompose()
@@ -84,13 +87,26 @@ def _verify(d: SupplierDetails, page: str) -> SupplierDetails:
     return d
 
 
+def _store(link: str, d: SupplierDetails | None) -> None:
+    cache.set_json(
+        "page", link, {"d": d.model_dump() if d else None}, settings.page_cache_hours * 3600
+    )
+
+
 def enrich(c: SupplierCandidate) -> SupplierDetails | None:
-    if any(s in c.domain for s in SKIP_DOMAINS):
+    if any(s in c.domain for s in SKIP_DOMAINS) or "google.com/search" in c.link:
         return None
+
+    hit = cache.get_json("page", c.link)
+    if isinstance(hit, dict) and "d" in hit:
+        return SupplierDetails.model_validate(hit["d"]) if hit["d"] else None
+
     if not allowed(c.link):
+        _store(c.link, None)
         return None
     page = fetch_text(c.link)
     if not page:
+        _store(c.link, None)
         return None
     try:
         resp = client.chat.completions.create(
@@ -102,8 +118,11 @@ def enrich(c: SupplierCandidate) -> SupplierDetails | None:
                 {"role": "user", "content": f"<input>\n{page}\n</input>"},
             ],
         )
+        record_groq(resp)
         data = json.loads(resp.choices[0].message.content or "{}")
-        return _verify(SupplierDetails.model_validate(data), page)
+        details = _verify(SupplierDetails.model_validate(data), page)
     except Exception as e:
         print(f"[enrich failed] {c.domain}: {e}")
-        return None
+        return None  # temporary failure: do not cache
+    _store(c.link, details)
+    return details

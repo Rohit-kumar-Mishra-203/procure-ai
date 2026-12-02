@@ -210,7 +210,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
         </div>
       )}
 
-      {active?.status === "done" && active.result && <ReportView report={active.result} />}
+      {active?.status === "done" && active.result && (<ReportView report={active.result} jobId={active.job_id} />)}
 
       <section>
         <h2 className="mb-2 text-sm font-semibold uppercase text-gray-500">Past jobs</h2>

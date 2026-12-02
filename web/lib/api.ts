@@ -120,6 +120,13 @@ export type ConfirmedItem = {
   category: string;
 };
 
+export type FeedbackKind =
+  | "wrong_price"
+  | "wrong_product"
+  | "wrong_city"
+  | "good"
+  | "other";
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   const token = getToken();
@@ -176,4 +183,11 @@ export const api = {
   getJob: (id: string) => request<JobOut>(`/jobs/${encodeURIComponent(id)}`),
   listJobs: () => request<JobSummary[]>("/jobs"),
   usage: () => request<Usage>("/usage"),
+
+  sendFeedback: (f: {
+    job_id: string;
+    item_name: string;
+    supplier_link: string;
+    kind: FeedbackKind;
+  }) => request<{ ok: boolean }>("/feedback", json(f)),
 };

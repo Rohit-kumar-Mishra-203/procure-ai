@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ItemReport, Report, Supplier } from "@/lib/api";
+import { api, type FeedbackKind, type ItemReport, type Report, type Supplier } from "@/lib/api";
 
 const inr = (n: number) =>
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
@@ -13,6 +13,13 @@ const CONF: Record<string, { label: string; cls: string }> = {
   indicative: { label: "Indicative", cls: "bg-amber-100 text-amber-800" },
   quote: { label: "Get quote", cls: "bg-gray-100 text-gray-700" },
 };
+
+const FEEDBACK: { kind: FeedbackKind; label: string }[] = [
+  { kind: "wrong_price", label: "Wrong price" },
+  { kind: "wrong_product", label: "Wrong product" },
+  { kind: "wrong_city", label: "Not in my city" },
+  { kind: "good", label: "Good result" },
+];
 
 function quoteMessage(ir: ItemReport): string {
   const it = ir.item;
@@ -70,16 +77,72 @@ function QuoteActions({ ir, s }: { ir: ItemReport; s: Supplier }) {
   );
 }
 
+function FeedbackMenu({
+  jobId,
+  itemName,
+  link,
+}: {
+  jobId: string;
+  itemName: string;
+  link: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [err, setErr] = useState("");
+
+  async function send(kind: FeedbackKind) {
+    setErr("");
+    try {
+      await api.sendFeedback({
+        job_id: jobId,
+        item_name: itemName,
+        supplier_link: link,
+        kind,
+      });
+      setSent(true);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not send");
+    }
+  }
+
+  if (sent) return <div className="mt-2 text-xs text-green-700">Thanks, noted.</div>;
+  return (
+    <div className="mt-2 text-xs">
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="text-gray-500 underline">
+          Report a problem
+        </button>
+      ) : (
+        <div className="flex flex-wrap gap-1">
+          {FEEDBACK.map((f) => (
+            <button
+              key={f.kind}
+              type="button"
+              onClick={() => send(f.kind)}
+              className="rounded border border-gray-300 px-1.5 py-0.5 hover:bg-gray-50"
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {err && <div className="mt-1 text-red-600">{err}</div>}
+    </div>
+  );
+}
+
 function SupplierRow({
   s,
   unit,
   ir,
   best,
+  jobId,
 }: {
   s: Supplier;
   unit: string;
   ir: ItemReport;
   best: boolean;
+  jobId?: string;
 }) {
   const d = s.details;
   const conf = CONF[s.confidence ?? (s.price_per_base != null ? "firm" : "quote")];
@@ -103,6 +166,7 @@ function SupplierRow({
             Open listing
           </a>
         )}
+        {jobId && <FeedbackMenu jobId={jobId} itemName={ir.item.name} link={s.link} />}
       </td>
       <td className="py-3 pr-3">
         <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${conf.cls}`}>
@@ -143,7 +207,7 @@ function SupplierRow({
   );
 }
 
-export default function ReportView({ report }: { report: Report }) {
+export default function ReportView({ report, jobId }: { report: Report; jobId?: string }) {
   return (
     <div className="space-y-8 text-gray-900">
       {report.assumptions.length > 0 && (
@@ -205,6 +269,7 @@ export default function ReportView({ report }: { report: Report }) {
                         unit={unit}
                         ir={ir}
                         best={ir.best_pick_link === s.link}
+                        jobId={jobId}
                       />
                     ))}
                   </tbody>
