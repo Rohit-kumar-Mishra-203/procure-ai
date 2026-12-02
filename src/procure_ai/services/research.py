@@ -12,12 +12,13 @@ from procure_ai.models.schemas import (
 from procure_ai.services.enrich import enrich
 from procure_ai.services.filtering import clean, price_type
 from procure_ai.services.llm_price import fill_prices
-from procure_ai.services.pricing import parse_price
+from procure_ai.services.pricing import pack_size, parse_price
 from procure_ai.services.ranking import assess
 from procure_ai.services.search import search_item
 
 PRICE_TYPES = ("wholesale", "supplier", "directory quote", "retail")
 MIN_ROWS_PER_TYPE = 3  # need this many priced rows before using a per-type reference
+SMALL_PACK_RATIO = 0.2  # a pack under 20% of the quantity needed is a "small pack"
 
 # how much each seller type is worth, per category
 TYPE_POINTS: dict[str, dict[str, int]] = {
@@ -68,8 +69,6 @@ def score_supplier(
     score += TYPE_POINTS.get(category, TYPE_POINTS["other"]).get(ptype, 0)
     if ptype == "directory quote":
         warnings.append("Directory listing, price is indicative")
-    if ptype == "retail" and category == "loose":
-        warnings.append("Small-pack retail price, a bulk quote will be lower")
 
     # Google Shopping redirect links cannot be ordered from directly
     if "google.com/search" in c.link:
@@ -164,6 +163,26 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
             if usable and c.price_per_base and item.base_quantity
             else None
         )
+        confidence = confidence_of(s, ptype, price is not None)
+
+        # a 1 kg retail pack is not what a buyer of 50 kg will pay
+        pk = pack_size(c)
+        small_pack = bool(
+            usable
+            and pk
+            and item.base_quantity
+            and pk[1] == item.base_unit
+            and pk[0] < SMALL_PACK_RATIO * item.base_quantity
+        )
+        if small_pack and pk:
+            score = max(0.0, score - 6)
+            warnings.append(
+                f"Small pack ({pk[0]:g} {pk[1]}). For {item.base_quantity:g} "
+                f"{item.base_unit} ask for a bulk quote"
+            )
+            if confidence == "firm":
+                confidence = "indicative"
+
         suppliers.append(
             RankedSupplier(
                 domain=c.domain,
@@ -171,7 +190,7 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
                 link=c.link,
                 price_type=ptype,
                 price_status=s,
-                confidence=confidence_of(s, ptype, price is not None),
+                confidence=confidence,
                 price_per_base=price,
                 base_unit=c.price_base_unit if usable else None,
                 est_total=est_total,
@@ -184,7 +203,7 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
             )
         )
 
-    # priced listings first, then indicative directory rates, then "get quote"
+    # priced listings first, then indicative rates, then "get quote"
     suppliers.sort(key=lambda s: (CONF_RANK[s.confidence], -s.score))
 
     def _in_stock(s: RankedSupplier) -> bool:

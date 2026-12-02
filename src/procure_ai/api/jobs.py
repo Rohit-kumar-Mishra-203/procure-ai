@@ -118,7 +118,7 @@ def create_job(req: ResearchRequest, user: CurrentUser, db: DbDep):
 
     try:
         enqueue_job(job.id)
-    except Exception:
+    except Exception:  # noqa: BLE001 - queue down: fail this job cleanly
         job.status = "failed"
         job.error = "The job queue is unavailable. Please try again shortly."
         db.commit()

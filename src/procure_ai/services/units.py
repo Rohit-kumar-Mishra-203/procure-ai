@@ -11,6 +11,8 @@ UNIT_MAP = {
     "pcs": ("pcs", 1), "pc": ("pcs", 1), "piece": ("pcs", 1), "pieces": ("pcs", 1),
     "nos": ("pcs", 1), "unit": ("pcs", 1), "units": ("pcs", 1),
     "dozen": ("pcs", 12),
+    "bag": ("pcs", 1), "bags": ("pcs", 1), "tin": ("pcs", 1), "can": ("pcs", 1),
+    "bottle": ("pcs", 1), "box": ("pcs", 1), "packet": ("pcs", 1),
 }
 
 

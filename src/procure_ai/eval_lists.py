@@ -6,6 +6,10 @@ from pathlib import Path
 from procure_ai.agents.extractor import extract_items
 from procure_ai.services.research import research_item
 
+# Windows redirects use cp1252, which cannot print the rupee sign
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+
 CASES = Path("eval/cases.json")
 OUT = Path("eval/results.csv")
 TOP = 5  # suppliers per item to review
@@ -28,26 +32,37 @@ def main() -> None:
         w.writeheader()
         for n, case in enumerate(cases[:limit], 1):
             city = case["city"]
-            print(f"[{n}/{min(limit, len(cases))}] {case['text']} ({city})", flush=True)
+            print(f"\n##### [{n}] {case['text']} | {city}", flush=True)
             try:
                 items = extract_items(case["text"]).items
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - one bad case must not stop the run
                 print(f"   extraction failed: {e}")
                 continue
             for item in items:
+                print(
+                    f"ITEM: {item.name} | brand={item.brand} | spec={item.variety_or_spec} "
+                    f"| qty={item.quantity} {item.unit} | cat={item.category}"
+                )
                 try:
                     ir = research_item(item, city)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - one bad item must not stop the run
                     print(f"   research failed for {item.name}: {e}")
                     continue
                 stats["items"] += 1
                 if not ir.suppliers:
                     stats["no_suppliers"] += 1
+                    print("   (no suppliers found)")
                 if any(s.confidence == "firm" for s in ir.suppliers):
                     stats["has_firm"] += 1
                 if any(s.price_per_base is not None for s in ir.suppliers):
                     stats["has_any_price"] += 1
+                if ir.benchmark_range:
+                    print(f"   mandi ref: {ir.benchmark_range} per {item.base_unit}")
                 for rank, s in enumerate(ir.suppliers[:TOP], 1):
+                    price = (
+                        f"{s.price_per_base}/{s.base_unit}" if s.price_per_base is not None else "-"
+                    )
+                    print(f"   {rank}. {s.confidence:10} {price:>14} | {s.domain} | {s.title[:55]}")
                     w.writerow({
                         "case": n, "city": city, "item": item.name, "category": item.category,
                         "rank": rank, "domain": s.domain, "confidence": s.confidence,
@@ -58,10 +73,10 @@ def main() -> None:
 
     t = max(stats["items"], 1)
     print("\n=== Summary ===")
-    print(f"items researched      : {stats['items']}")
-    print(f"no suppliers at all   : {stats['no_suppliers']} ({100 * stats['no_suppliers'] // t}%)")
+    print(f"items researched       : {stats['items']}")
+    print(f"no suppliers at all    : {stats['no_suppliers']} ({100 * stats['no_suppliers'] // t}%)")
     print(f"at least 1 listed price: {stats['has_firm']} ({100 * stats['has_firm'] // t}%)")
-    print(f"at least 1 any price  : {stats['has_any_price']} ({100 * stats['has_any_price'] // t}%)")
+    print(f"at least 1 any price   : {stats['has_any_price']} ({100 * stats['has_any_price'] // t}%)")
     print(f"\nReview file: {OUT}")
 
 

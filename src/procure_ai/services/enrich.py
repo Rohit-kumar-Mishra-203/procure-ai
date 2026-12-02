@@ -12,7 +12,7 @@ from procure_ai.config import settings
 from procure_ai.models.schemas import SupplierCandidate, SupplierDetails
 from procure_ai.usage import record_groq, record_page
 
-client = Groq(api_key=settings.groq_api_key)
+client = Groq(api_key=settings.groq_api_key, max_retries=5)
 UA = "ProcureAIBot/0.1 (price comparison research)"
 
 # marketplaces that block bots or forbid scraping: show the link only
@@ -44,12 +44,16 @@ def allowed(url: str) -> bool:
     if p.scheme not in ("http", "https") or not p.netloc:
         return False
     try:
-        r = httpx.get(f"{p.scheme}://{p.netloc}/robots.txt",
-                      headers={"User-Agent": UA}, timeout=8, follow_redirects=True)
+        r = httpx.get(
+            f"{p.scheme}://{p.netloc}/robots.txt",
+            headers={"User-Agent": UA},
+            timeout=8,
+            follow_redirects=True,
+        )
     except httpx.HTTPError:
-        return False                      # can't verify, so don't fetch
+        return False  # can't verify, so don't fetch
     if r.status_code in (404, 410):
-        return True                       # no robots.txt means no restrictions
+        return True  # no robots.txt means no restrictions
     if r.status_code != 200:
         return False
     rp = RobotFileParser()
@@ -79,7 +83,9 @@ def _digits(s: str) -> str:
 def _verify(d: SupplierDetails, page: str) -> SupplierDetails:
     """Drop any phone/email that is not literally on the page, or is malformed."""
     if d.phone:
-        ok = PHONE_RE.fullmatch(re.sub(r"[\s-]", "", d.phone)) and _digits(d.phone)[-10:] in _digits(page)
+        ok = PHONE_RE.fullmatch(re.sub(r"[\s-]", "", d.phone)) and (
+            _digits(d.phone)[-10:] in _digits(page)
+        )
         d.phone = d.phone if ok else None
     if d.email:
         ok = EMAIL_RE.fullmatch(d.email) and d.email.lower() in page.lower()
@@ -121,7 +127,7 @@ def enrich(c: SupplierCandidate) -> SupplierDetails | None:
         record_groq(resp)
         data = json.loads(resp.choices[0].message.content or "{}")
         details = _verify(SupplierDetails.model_validate(data), page)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - one failed page must not stop the job
         print(f"[enrich failed] {c.domain}: {e}")
         return None  # temporary failure: do not cache
     _store(c.link, details)

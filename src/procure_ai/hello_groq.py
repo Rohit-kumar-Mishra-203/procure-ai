@@ -1,4 +1,5 @@
 from groq import Groq
+
 from procure_ai.config import settings
 
 client = Groq(api_key=settings.groq_api_key)

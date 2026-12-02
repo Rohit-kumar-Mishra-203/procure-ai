@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from procure_ai import rate_limit
 from procure_ai.agents.extractor import extract_items
-from procure_ai.api import auth, jobs, usage, feedback
+from procure_ai.api import auth, feedback, jobs, usage
 from procure_ai.config import settings
 from procure_ai.deps import CurrentUser
 from procure_ai.models.schemas import ExtractionResult
@@ -43,7 +43,7 @@ async def observe(request: Request, call_next):
     start = time.perf_counter()
     try:
         response = await call_next(request)
-    except Exception:  # noqa: BLE001
+    except Exception:
         log.exception("rid=%s unhandled error on %s %s", rid, request.method, request.url.path)
         response = JSONResponse(
             {"detail": "Internal server error", "request_id": rid}, status_code=500

@@ -46,7 +46,7 @@ def run_job(job_id: str) -> None:
                 _save_usage(job, usage)
                 db.commit()
                 return
-            except Exception as e:    
+            except Exception as e:  # noqa: BLE001 - a job must never crash the worker
                 last_error = f"{type(e).__name__}: {e}"[:1000]
                 if attempt < ATTEMPTS:
                     time.sleep(5)

@@ -7,14 +7,15 @@ UNITS = "kgs|kg|quintal|qtl|tonne|ton|ltr|litre|liter|l|ml|gm|g|pcs|pc|piece|doz
 NUM = r"\d[\d,]*(?:\.\d+)?"  # must start with a digit
 
 RUPEE_RE = re.compile(
-    rf"(?:₹|\brs\b\.?|\binr\b)\s*({NUM})\s*(?:/|per)?\s*({UNITS})?\b", re.I
+    rf"(?:₹|\brs\b\.?|\binr\b)\s*({NUM})\s*(?:/|per)?\s*({UNITS})?\b", re.IGNORECASE
 )
 INR_RE = re.compile(
-    rf"\b({NUM})\s*inr\b\s*(?:/|per)?\s*({UNITS})?\b", re.I
+    rf"\b({NUM})\s*inr\b\s*(?:/|per)?\s*({UNITS})?\b", re.IGNORECASE
 )
-PACK_RE = re.compile(rf"\b({NUM})\s*({UNITS})\b", re.I)
-UNIT_AFTER_RE = re.compile(rf"(?:/|\bper\b)\s*({UNITS})\b", re.I)
-AMBIGUOUS_RE = re.compile(r"\+|\bcombo\b|\bpack of\b|\b\d+\s?x\s?\d", re.I)
+PACK_RE = re.compile(rf"\b({NUM})\s*({UNITS})\b", re.IGNORECASE)
+UNIT_AFTER_RE = re.compile(rf"(?:/|\bper\b)\s*({UNITS})\b", re.IGNORECASE)
+AMBIGUOUS_RE = re.compile(r"\+|\bcombo\b|\bpack of\b|\b\d+\s?x\s?\d", re.IGNORECASE)
+MULTIPACK_RE = re.compile(r"\b(\d{1,4})\s*(?:pack|set)\b", re.IGNORECASE)
 
 
 def _to_number(s: str) -> float | None:
@@ -22,6 +23,18 @@ def _to_number(s: str) -> float | None:
         return float(s.replace(",", "").strip("."))
     except ValueError:
         return None
+
+
+def pack_size(c: SupplierCandidate) -> tuple[float, str] | None:
+    """Pack size named in the title, as (quantity in base unit, base unit)."""
+    p = PACK_RE.search(c.title)
+    if not p or p.group(2).lower() not in UNIT_MAP:
+        return None
+    qty = _to_number(p.group(1))
+    if not qty:
+        return None
+    base_unit, factor = UNIT_MAP[p.group(2).lower()]
+    return qty * factor, base_unit
 
 
 def parse_price(
@@ -63,8 +76,11 @@ def parse_price(
             if base_qty > 0:
                 return amount / base_qty, base_unit
 
-    # countable goods (phones, tools): a single listing price is the price of one piece
+    # countable goods (phones, tools): a single listing price is the price of one piece,
+    # unless the title says it is a multipack ("10 Pack")
     if item_base_unit == "pcs" and c.origin == "shopping":
-        return amount, "pcs"
+        mp = MULTIPACK_RE.search(c.title)
+        count = int(mp.group(1)) if mp else 1
+        return amount / max(count, 1), "pcs"
 
     return None

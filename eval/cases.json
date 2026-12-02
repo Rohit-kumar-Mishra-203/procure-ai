@@ -1,8 +1,14 @@
 [
-  {"city": "Jaipur", "text": "50 kg aloo pukhraj"},
+  {"city": "Bhilwara", "text": "50 kg aloo"},
+  {"city": "Bhilwara", "text": "20 kg pyaz"},
   {"city": "Jaipur", "text": "15 L refined sunflower oil Fortune"},
+  {"city": "Jaipur", "text": "25 kg basmati rice"},
+  {"city": "Jaipur", "text": "10 kg cheeni"},
   {"city": "Bhilwara", "text": "5 mobile Samsung M35 8GB 128GB"},
+  {"city": "Bhilwara", "text": "2 ceiling fan Havells"},
+  {"city": "Bhilwara", "text": "10 pcs LED bulb 9W Philips"},
   {"city": "Bhilwara", "text": "100 pcs MS bolt 10mm"},
-  {"city": "Jaipur", "text": "20 kg basmati rice"},
-  {"city": "Jaipur", "text": "10 bag cement UltraTech 50 kg"}
+  {"city": "Jaipur", "text": "20 bag cement UltraTech 50 kg"},
+  {"city": "Jaipur", "text": "50 kg TMT bar 12mm"},
+  {"city": "Jaipur", "text": "10 pcs PVC pipe 2 inch"}
 ]

@@ -9,7 +9,8 @@ from procure_ai.models.schemas import CATEGORIES, ExtractionResult
 from procure_ai.services.units import normalize
 from procure_ai.usage import record_groq
 
-client = Groq(api_key=settings.groq_api_key)
+# max_retries: the Groq SDK waits and retries on rate limits (429)
+client = Groq(api_key=settings.groq_api_key, max_retries=5)
 
 SYSTEM_PROMPT = """You extract product line items from text for a procurement tool used by shopkeepers in India.
 
@@ -21,7 +22,7 @@ Return ONLY a JSON object with exactly this shape:
 {
   "items": [
     {
-      "name": "generic product name, singular, lowercase, English (e.g. 'mobile phone', 'potato')",
+      "name": "product name, singular, lowercase, English, KEEPING type or material words (e.g. 'mobile phone', 'potato', 'pvc pipe', 'ms bolt', 'tmt bar')",
       "quantity": number or null,
       "unit": "unit as written, or null",
       "variety_or_spec": "variety, size, grade, model, storage, capacity, or null",
@@ -43,10 +44,14 @@ CATEGORY RULES:
 - other: anything else.
 
 UNIT RULES:
-- Countable goods (phones, laptops, tools, machines, plates, bags, bottles) use unit "pcs".
+- Countable goods (phones, laptops, tools, machines, plates, bags, bottles, bolts, pipes) use unit "pcs".
 - If the user gives only a number for a countable item ("5 mobile"), the unit is "pcs".
 - If no quantity is stated, use quantity null. Never invent a quantity.
 - Weight goods use kg/g/quintal/ton, liquids use l/ml.
+
+NAME RULES:
+- Keep the material or type in the name: "PVC pipe 2 inch" -> name "pvc pipe", spec "2 inch". "MS bolt 10mm" -> name "ms bolt", spec "10mm".
+- Put sizes, models and capacities in variety_or_spec, not in the name.
 
 MISSING INFO RULES (this decides which questions the user sees):
 - For packed goods and electronics, missing_info must include whichever of these are NOT stated: brand, model, storage/RAM or size/pack size.
@@ -65,6 +70,7 @@ OTHER RULES:
 COUNTABLE_HINTS = (
     "phone", "mobile", "laptop", "tablet", "tv", "fan", "mixer", "machine",
     "drill", "plate", "bag", "bottle", "tool", "charger", "cable", "bulb",
+    "bolt", "nut", "screw", "pipe", "bearing",
 )
 
 

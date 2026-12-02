@@ -5,8 +5,9 @@ from groq import Groq
 from procure_ai.config import settings
 from procure_ai.models.schemas import SupplierCandidate
 from procure_ai.services.units import UNIT_MAP
+from procure_ai.usage import record_groq
 
-client = Groq(api_key=settings.groq_api_key)
+client = Groq(api_key=settings.groq_api_key, max_retries=5)
 
 PROMPT = """You read product listings and extract price facts. Return ONLY JSON:
 {"rows": [{"id": int, "price": number or null, "pack_size": number or null,
@@ -54,8 +55,9 @@ def fill_prices(cands: list[SupplierCandidate], batch: int = 12) -> int:
                     {"role": "user", "content": f"<input>\n{json.dumps(payload)}\n</input>"},
                 ],
             )
+            record_groq(resp)
             rows = json.loads(resp.choices[0].message.content or "{}").get("rows", [])
-        except Exception as e:  # network, bad JSON, rate limit
+        except Exception as e:  # noqa: BLE001 - network, bad JSON, rate limit
             print(f"[llm price pass failed] {e}")
             continue
         for row in rows:

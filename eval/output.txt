@@ -1,0 +1,29 @@
+
+##### [1] 50 kg aloo | Bhilwara
+ITEM: potato | brand=None | spec=None | qty=50.0 kg | cat=loose
+   mandi ref: (10.0, 11.0) per kg
+   1. firm             14.26/kg | hyperpure.com | Buy Potato Market Bag 50 Kg Online at Wholesale Price i
+   2. quote                   - | mandipe.com | Potato wholesale supplier in Bhilwara, Rajasthan — bulk
+   3. quote                   - | hyperpure.com | Buy Potato Market Bag 50 Kg Online at Wholesale Price i
+   4. quote                   - | justdial.com | Top Potato Exporters in Bhilwara near me
+   5. quote                   - | indiamart.com | Fresh Potatoes for Export - Naveen Vegetable Company
+
+##### [2] 20 kg pyaz | Bhilwara
+ITEM: onion | brand=None | spec=None | qty=20.0 kg | cat=loose
+   mandi ref: (20.0, 45.0) per kg
+   1. firm              60.5/kg | hyperpure.com | Onion (Big Size), 20 Kg
+   2. indicative        40.0/kg | m.indiamart.com | Onion in Bhilwara - Latest Price & Mandi Rates from Dea
+   3. quote                   - | aajjo.com | Onion Manufacturers & Suppliers in Bhilwara | Price Lis
+   4. quote                   - | mandipe.com | Onion wholesale supplier in Bhilwara, Rajasthan — bulk 
+   5. quote                   - | balajifruitcompany.in | Wholesale onions, delivered to Bhilwara, Rajasthan.
+
+##### [3] 15 L refined sunflower oil Fortune | Jaipur
+ITEM: sunflower oil | brand=Fortune | spec=refined | qty=15.0 l | cat=packed
+   1. firm              128.0/l | mydukaan.io | Buy Fortune Sunflower Refined Oil online from A. V. Gr♋
+   2. firm              171.0/l | zepto.com | Fortune Refined Sunflower Oil - Buy at ₹171 Online | In
+   3. firm              171.0/l | zepto.com | Fortune Refined Sunflower Oil - Buy at ₹171 Online | In
+   4. firm              230.0/l | bigbasket.com | Buy Fortune Oils & Rice Online at Best Prices|Free ship
+   5. indicative        136.0/l | bigbasket.com | Fortune Sun Lite Refined Sunflower Oil 500 ml Pouch
+
+##### [4] 25 kg basmati rice | Jaipur
+ITEM: rice | brand=None | spec=basmati | qty=25.0 kg | cat=loose

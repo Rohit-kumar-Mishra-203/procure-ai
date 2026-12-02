@@ -15,5 +15,5 @@ print("\nRunning the research directly...")
 try:
     report = run_research("10 kg potato", "Jaipur")
     print("OK. Items:", len(report.items))
-except Exception:
+except Exception:  # noqa: BLE001 - a diagnostic script reports any failure
     traceback.print_exc()

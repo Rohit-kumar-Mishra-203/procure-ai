@@ -10,5 +10,5 @@ print(f"Connecting to: {host}")
 try:
     with engine.connect() as conn:
         print("Connected. Postgres says:", conn.execute(text("select version()")).scalar())
-except Exception as e:
+except Exception as e:  # noqa: BLE001 - a diagnostic script reports any failure
     print("FAILED:", e)

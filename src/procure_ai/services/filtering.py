@@ -6,8 +6,12 @@ from procure_ai.models.schemas import SupplierCandidate
 BLOCKED = {
     "youtube.com", "facebook.com", "instagram.com", "pinterest.com",
     "quora.com", "reddit.com", "wikipedia.org", "linkedin.com",
-    "ubuy.co.in",
+    "ubuy.co.in", "scribd.com", "desertcart.com",
 }
+# listings from other countries are useless for an Indian buyer
+BLOCKED_SUFFIXES = (
+    ".com.sa", ".ae", ".co.uk", ".com.au", ".ca", ".de", ".com.sg", ".sg", ".com.pk",
+)
 DIRECTORIES = {
     "indiamart.com", "tradeindia.com", "exportersindia.com", "justdial.com",
     "dial4trade.com", "tridge.com", "alibaba.com", "merajaipur.com",
@@ -15,10 +19,11 @@ DIRECTORIES = {
 PRICE_INFO = {
     "oneindia.com", "kisandeals.com", "commodityonline.com",
     "maikisaan.com", "indianpotato.com", "acrop.app",
-    "ceicdata.com", "krashimitra.in",
+    "ceicdata.com", "krashimitra.in", "napanta.com",
 }
 PRICE_INFO_WORDS = (
     "rate today", "bhav", "price today", "rate/price", "apmc", "mandi rate",
+    "price trend", "mandi price", "mandi on", "market price",
 )
 PRICE_INFO_PATHS = ("/bhav", "/mandi", "/rates", "/price-today", "/prices/")
 
@@ -30,6 +35,12 @@ OTHER_CITIES = [
     "coimbatore", "kochi", "bhopal", "ludhiana", "chandigarh",
 ]
 BAD_WORDS = ["seed", "sweet", "powder", "chips", "wafer", "flour"]
+# accessories and variants that are not the product itself
+ACCESSORY_WORDS = (
+    "cover", "case", "protector", "tempered", "strap", "skin", "sticker",
+    "holder", "spare", "replacement", "refurbished", "renewed", "used",
+)
+SMART_WORDS = ("smart", "wifi", "wiz")
 LB_RE = re.compile(r"\b\d+\s?lbs?\b", re.IGNORECASE)
 
 WHOLESALE_HINTS = ("hyperpure", "lotswholesale", "udaan", "ninjacart")
@@ -40,14 +51,24 @@ RETAIL_APPS = (
     "myntra", "meesho",
 )
 
+# a token like "128gb" is a unit value, not a model number like "m35"
+UNIT_TOKEN = re.compile(
+    r"^\d+(?:\.\d+)?(gb|tb|mb|w|v|kg|g|l|ml|mm|cm|inch|pcs|mah|hz|kw|hp|a)$"
+)
+DIM_TOKEN = re.compile(r"^(\d+(?:\.\d+)?)(mm|cm|inch|w)$")
+
 
 def _in(domain: str, group: set[str]) -> bool:
     """Match exact domain or any subdomain (m.indiamart.com, dir.indiamart.com)."""
     return any(domain == g or domain.endswith("." + g) for g in group)
 
 
+def _foreign(domain: str) -> bool:
+    return any(domain.endswith(s) for s in BLOCKED_SUFFIXES)
+
+
 def classify(c: SupplierCandidate) -> str:
-    if _in(c.domain, BLOCKED):
+    if _in(c.domain, BLOCKED) or _foreign(c.domain):
         return "blocked"
     if _in(c.domain, DIRECTORIES):
         return "directory"
@@ -76,8 +97,49 @@ def wrong_city(c: SupplierCandidate, city: str) -> bool:
     return any(x in text for x in OTHER_CITIES)
 
 
+def _norm(s: str) -> str:
+    """Glue numbers to their units: '9-Watt' -> '9w', '10 mm' -> '10mm'."""
+    s = s.lower()
+    s = re.sub(r"(\d)\s*-?\s*watts?\b", r"\1w", s)
+    s = re.sub(r"(\d)\s+(gb|tb|mb|w|v|kg|g|l|ml|mm|cm|inch|mah|hz)\b", r"\1\2", s)
+    return s
+
+
 def _tokens(s: str) -> list[str]:
     return [t for t in re.findall(r"[a-z0-9]+", s.lower()) if len(t) > 1]
+
+
+def _has(toks: set[str], t: str) -> bool:
+    """Word present, allowing a simple plural (onion/onions)."""
+    return (
+        t in toks
+        or t + "s" in toks
+        or t + "es" in toks
+        or (t.endswith("s") and t[:-1] in toks)
+    )
+
+
+def _spec_ok(spec: str | None, text_toks: set[str]) -> bool:
+    """Model numbers (m35) and sizes (10mm, 2inch, 9w) in the spec must appear in the listing."""
+    if not spec:
+        return True
+    for t in _tokens(_norm(spec)):
+        m = DIM_TOKEN.match(t)
+        if m:
+            num, unit = m.groups()
+            if t in text_toks:
+                continue
+            if unit == "mm" and f"m{num}" in text_toks:  # "M10 bolt" means 10mm
+                continue
+            return False
+        if (
+            re.search(r"[a-z]", t)
+            and re.search(r"\d", t)
+            and not UNIT_TOKEN.match(t)
+            and t not in text_toks
+        ):
+            return False
+    return True
 
 
 def is_relevant(
@@ -90,25 +152,36 @@ def is_relevant(
 ) -> bool:
     title = c.title.lower()
     text = f"{title} {(c.snippet or '').lower()}"
-    wanted = f"{item_name} {spec or ''} {brand or ''}".lower()
+    wanted_toks = set(_tokens(f"{item_name} {spec or ''} {brand or ''}"))
     name_toks = _tokens(item_name)
     brand_toks = _tokens(brand or "")
+    title_toks = set(_tokens(_norm(title)))
+    text_toks = set(_tokens(_norm(text)))
 
     if category == "packed":
-        # real product titles say "Samsung Galaxy M35", not "mobile phone"
         if brand_toks:
-            if not all(t in title for t in brand_toks):
+            if not all(_has(title_toks, t) for t in brand_toks):
                 return False
-        elif name_toks and not any(t in text for t in name_toks):
+        elif name_toks and not any(_has(text_toks, t) for t in name_toks):
+            return False
+        if any(w in title_toks and w not in wanted_toks for w in ACCESSORY_WORDS):
+            return False
+        if not ({"phone", "mobile"} & set(name_toks)) and any(
+            w in title_toks and w not in wanted_toks for w in SMART_WORDS
+        ):
+            return False
+    elif category == "industrial":
+        # "pvc pipe" -> the head word "pipe" must be present; size is checked below
+        if name_toks and not _has(title_toks, name_toks[-1]):
             return False
     else:
-        # every word of the item name must appear in the title
-        if name_toks and not all(t in title for t in name_toks):
+        if name_toks and not all(_has(title_toks, t) for t in name_toks):
             return False
-        # drop obviously different products unless the user asked for them
-        if any(w in title and w not in wanted for w in BAD_WORDS):
+        if any(w in title_toks and w not in wanted_toks for w in BAD_WORDS):
             return False
 
+    if category in ("packed", "industrial") and not _spec_ok(spec, text_toks):
+        return False
     if LB_RE.search(title):  # US-style pound packs
         return False
     return not wrong_city(c, city)
