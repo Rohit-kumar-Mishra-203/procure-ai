@@ -11,3 +11,5 @@ wheels/
 .env
 .venv/
 report.json
+web/.env.local
+eval/results.csv
