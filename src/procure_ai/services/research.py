@@ -16,9 +16,24 @@ from procure_ai.services.pricing import parse_price
 from procure_ai.services.ranking import assess
 from procure_ai.services.search import search_item
 
-TYPE_POINTS = {"wholesale": 20, "supplier": 18, "directory quote": 12, "retail": 10}
 PRICE_TYPES = ("wholesale", "supplier", "directory quote", "retail")
 MIN_ROWS_PER_TYPE = 3  # need this many priced rows before using a per-type reference
+
+# how much each seller type is worth, per category
+TYPE_POINTS: dict[str, dict[str, int]] = {
+    "packed": {"retail": 18, "supplier": 18, "wholesale": 18, "directory quote": 8},
+    "loose": {"wholesale": 20, "supplier": 18, "directory quote": 12, "retail": 8},
+    "industrial": {"directory quote": 16, "supplier": 18, "wholesale": 18, "retail": 10},
+    "other": {"wholesale": 20, "supplier": 18, "directory quote": 12, "retail": 10},
+}
+CONF_RANK = {"firm": 0, "indicative": 1, "quote": 2}
+
+
+def confidence_of(status: str, ptype: str, has_price: bool) -> str:
+    """firm = priced listing from a seller; indicative = directory rate; quote = ask."""
+    if status != "ok" or not has_price:
+        return "quote"
+    return "indicative" if ptype == "directory quote" else "firm"
 
 
 def score_supplier(
@@ -27,6 +42,7 @@ def score_supplier(
     status: str,
     ref: float | None,
     city: str,
+    category: str = "other",
 ) -> tuple[float, list[str], list[str]]:
     reasons: list[str] = []
     warnings: list[str] = []
@@ -44,16 +60,16 @@ def score_supplier(
                 f"{pct:.0f}% {'below' if ratio < 1 else 'above'} typical {ptype} price"
             )
     elif status == "outlier":
-        warnings.append("Price looks unreliable, excluded from ranking")
+        warnings.append("Price looks unreliable, ask the supplier for a quote")
     elif status == "no price":
         warnings.append("No price found, ask the supplier for a quote")
 
-    # seller type: 0-20 points
-    score += TYPE_POINTS.get(ptype, 0)
+    # seller type: 0-20 points, depends on the category
+    score += TYPE_POINTS.get(category, TYPE_POINTS["other"]).get(ptype, 0)
     if ptype == "directory quote":
         warnings.append("Directory listing, price is indicative")
-    if ptype == "retail":
-        warnings.append("Retail pack pricing, a bulk quote may be lower")
+    if ptype == "retail" and category == "loose":
+        warnings.append("Small-pack retail price, a bulk quote will be lower")
 
     # Google Shopping redirect links cannot be ordered from directly
     if "google.com/search" in c.link:
@@ -91,10 +107,12 @@ def score_supplier(
 
 def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
     raw = search_item(item, city)
-    good = clean(raw, item.name, city, item.variety_or_spec)
+    good = clean(
+        raw, item.name, city, item.variety_or_spec, item.category, item.brand
+    )
 
     for c in good:
-        parsed = parse_price(c)
+        parsed = parse_price(c, item.base_unit)
         if parsed:
             c.price_per_base, c.price_base_unit = parsed
     fill_prices(good)
@@ -138,7 +156,7 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
         else:
             ref = med
 
-        score, reasons, warnings = score_supplier(c, ptype, s, ref, city)
+        score, reasons, warnings = score_supplier(c, ptype, s, ref, city, item.category)
         usable = s == "ok" and c.price_per_base is not None
         price = round(c.price_per_base, 2) if usable and c.price_per_base else None
         est_total = (
@@ -153,6 +171,7 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
                 link=c.link,
                 price_type=ptype,
                 price_status=s,
+                confidence=confidence_of(s, ptype, price is not None),
                 price_per_base=price,
                 base_unit=c.price_base_unit if usable else None,
                 est_total=est_total,
@@ -164,7 +183,16 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
                 details=c.details,
             )
         )
-    suppliers.sort(key=lambda s: -s.score)
+
+    # priced listings first, then indicative directory rates, then "get quote"
+    suppliers.sort(key=lambda s: (CONF_RANK[s.confidence], -s.score))
+
+    def _in_stock(s: RankedSupplier) -> bool:
+        return "Out of stock" not in s.warnings
+
+    firm = [s for s in suppliers if s.confidence == "firm" and _in_stock(s)]
+    direct = [s for s in firm if "google.com/search" not in s.link]
+    best = (direct or firm or [None])[0]
 
     return ItemReport(
         item=item,
@@ -172,6 +200,7 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
         typical_price=round(med, 2) if med else None,
         typical_by_type=typical_by_type,
         benchmark_range=(round(min(bench), 1), round(max(bench), 1)) if bench else None,
+        best_pick_link=best.link if best else None,
         suppliers=suppliers[:15],
     )
 

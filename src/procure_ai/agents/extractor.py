@@ -21,15 +21,15 @@ Return ONLY a JSON object with exactly this shape:
 {
   "items": [
     {
-      "name": "product name only, singular, lowercase, English",
+      "name": "generic product name, singular, lowercase, English (e.g. 'mobile phone', 'potato')",
       "quantity": number or null,
       "unit": "unit as written, or null",
-      "variety_or_spec": "variety, size, grade, model, or null",
+      "variety_or_spec": "variety, size, grade, model, storage, capacity, or null",
       "brand": "brand or null",
       "target_price": number or null,
       "notes": "other useful details or null",
       "category": "packed" | "loose" | "industrial" | "other",
-      "missing_info": ["details a buyer would need, e.g. variety, grade"]
+      "missing_info": ["short labels of details still needed, e.g. brand, model, storage, size"]
     }
   ],
   "assumptions": ["assumptions you made"],
@@ -42,15 +42,30 @@ CATEGORY RULES:
 - industrial: hardware, building and factory materials (bolts, pipes, steel, cable, cement, tools).
 - other: anything else.
 
-RULES:
+UNIT RULES:
+- Countable goods (phones, laptops, tools, machines, plates, bags, bottles) use unit "pcs".
+- If the user gives only a number for a countable item ("5 mobile"), the unit is "pcs".
+- If no quantity is stated, use quantity null. Never invent a quantity.
+- Weight goods use kg/g/quintal/ton, liquids use l/ml.
+
+MISSING INFO RULES (this decides which questions the user sees):
+- For packed goods and electronics, missing_info must include whichever of these are NOT stated: brand, model, storage/RAM or size/pack size.
+- For industrial goods, include whichever are NOT stated: size/dimension, material/grade, brand.
+- For loose goods, include only variety or grade if not stated.
+- Do NOT list target_price. Do NOT put delivery location in missing_info or questions.
+- Ask at most 3 questions in total, written in simple words, covering the most important gaps.
+
+OTHER RULES:
 - The list may be in Hindi, Hinglish or English. Output names in English.
-- Never invent values. If something is not stated, use null.
-- missing_info must contain ONLY details that block a good supplier search, such as variety, grade, size, or specification for that item. Do NOT list brand or target_price.
-- Do NOT put delivery location in missing_info or questions. The app collects it separately.
-- Ask at most 3 questions total, and only the most important ones.
+- If the user already wrote a brand or model (e.g. "Samsung M35"), put it in brand and variety_or_spec, and do not ask for it again.
 - One object per distinct product.
 - If no products are found, return {"items": [], "assumptions": [], "questions": ["No products found"]}.
 """
+
+COUNTABLE_HINTS = (
+    "phone", "mobile", "laptop", "tablet", "tv", "fan", "mixer", "machine",
+    "drill", "plate", "bag", "bottle", "tool", "charger", "cable", "bulb",
+)
 
 
 def extract_items(text: str) -> ExtractionResult:
@@ -73,9 +88,12 @@ def extract_items(text: str) -> ExtractionResult:
         try:
             result = ExtractionResult.model_validate(json.loads(raw))
             for item in result.items:
-                item.base_quantity, item.base_unit = normalize(item.quantity, item.unit)
                 if item.category not in CATEGORIES:
                     item.category = "other"
+                # safety net: the model sometimes leaves the unit empty for countable goods
+                if not item.unit and any(h in item.name.lower() for h in COUNTABLE_HINTS):
+                    item.unit = "pcs"
+                item.base_quantity, item.base_unit = normalize(item.quantity, item.unit)
             return result
         except (json.JSONDecodeError, ValidationError) as e:
             last_error = e

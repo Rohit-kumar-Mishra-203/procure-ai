@@ -30,6 +30,7 @@ export type Supplier = {
   link: string;
   price_type: string;
   price_status: string;
+  confidence?: "firm" | "indicative" | "quote"; // missing in jobs made before this upgrade
   price_per_base: number | null;
   base_unit: string | null;
   est_total: number | null;
@@ -47,12 +48,15 @@ export type ItemReport = {
     quantity: number | null;
     unit: string | null;
     variety_or_spec: string | null;
+    brand?: string | null;
+    category?: string;
     base_unit: string | null;
   };
   city: string;
   typical_price: number | null;
   typical_by_type: Record<string, number>;
   benchmark_range: [number, number] | null;
+  best_pick_link?: string | null;
   suppliers: Supplier[];
 };
 

@@ -7,6 +7,7 @@ export type DraftItem = {
   name: string;
   quantity: string;
   unit: string;
+  brand: string;
   variety: string;
   category: string;
   missing: string[];
@@ -14,11 +15,18 @@ export type DraftItem = {
 
 export const UNITS = ["kg", "g", "quintal", "ton", "l", "ml", "pcs", "dozen"];
 export const CATEGORIES = [
-  { value: "packed", label: "Packed / branded" },
+  { value: "packed", label: "Packed / branded / electronics" },
   { value: "loose", label: "Loose (veg, grain)" },
   { value: "industrial", label: "Hardware / industrial" },
   { value: "other", label: "Other" },
 ];
+
+const SPEC_HINT: Record<string, string> = {
+  packed: "Model / size / pack (e.g. 8GB 128GB, 5 L tin, 1 kg)",
+  loose: "Variety / grade (e.g. Pukhraj, sortex, medium size)",
+  industrial: "Size / material / grade (e.g. 10mm, MS, 2 inch)",
+  other: "Size / model / details (optional)",
+};
 
 const UNIT_ALIASES: Record<string, string> = {
   kgs: "kg", kilogram: "kg", kilograms: "kg",
@@ -35,15 +43,26 @@ function normalizeUnit(u: string | null): string {
 }
 
 export function toDrafts(items: ExtractedItem[]): DraftItem[] {
-  return items.map((it, i) => ({
-    key: i,
-    name: it.name,
-    quantity: it.quantity != null ? String(it.quantity) : "",
-    unit: normalizeUnit(it.unit),
-    variety: it.variety_or_spec ?? "",
-    category: it.category || "other",
-    missing: it.missing_info ?? [],
-  }));
+  return items.map((it, i) => {
+    const category = it.category || "other";
+    let unit = normalizeUnit(it.unit);
+    let quantity = it.quantity != null ? String(it.quantity) : "";
+    // countable goods: default to pieces so the user does not have to guess
+    if (!unit && category !== "loose") {
+      unit = "pcs";
+      if (!quantity) quantity = "1";
+    }
+    return {
+      key: i,
+      name: it.name,
+      quantity,
+      unit,
+      brand: it.brand ?? "",
+      variety: it.variety_or_spec ?? "",
+      category,
+      missing: it.missing_info ?? [],
+    };
+  });
 }
 
 export function draftProblem(d: DraftItem): string | null {
@@ -56,6 +75,11 @@ export function draftProblem(d: DraftItem): string | null {
 
 const field =
   "rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900";
+const needed = "border-amber-400 bg-amber-50";
+
+// does the AI say this detail is still missing?
+const isMissing = (d: DraftItem, ...words: string[]) =>
+  d.missing.some((m) => words.some((w) => m.toLowerCase().includes(w)));
 
 export default function ConfirmItems({
   drafts,
@@ -91,6 +115,7 @@ export default function ConfirmItems({
         name: "",
         quantity: "",
         unit: "",
+        brand: "",
         variety: "",
         category: "other",
         missing: [],
@@ -102,13 +127,15 @@ export default function ConfirmItems({
       <div>
         <h2 className="text-lg font-semibold">Check your items</h2>
         <p className="text-sm text-gray-500">
-          Fix anything that is wrong. Adding the variety or size gives much better results.
+          Yellow boxes are details we still need. Brand and size give much better results.
         </p>
       </div>
 
       {questions.length > 0 && (
         <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-          {questions.join(" · ")}
+          {questions.map((q) => (
+            <div key={q}>• {q}</div>
+          ))}
         </div>
       )}
       {assumptions.length > 0 && (
@@ -171,17 +198,36 @@ export default function ConfirmItems({
                 Remove
               </button>
             </div>
-            <input
-              aria-label="Variety or specification"
-              className={`${field} mt-2 w-full`}
-              placeholder="Variety / size / grade / brand (optional)"
-              maxLength={100}
-              value={d.variety}
-              onChange={(e) => update(d.key, { variety: e.target.value })}
-            />
-            {d.missing.length > 0 && (
+
+            <div className="mt-2 grid gap-2 sm:grid-cols-12">
+              <input
+                aria-label="Brand"
+                className={`${field} sm:col-span-4 ${
+                  !d.brand && isMissing(d, "brand") ? needed : ""
+                }`}
+                placeholder="Brand (e.g. Samsung, Fortune)"
+                maxLength={100}
+                value={d.brand}
+                onChange={(e) => update(d.key, { brand: e.target.value })}
+              />
+              <input
+                aria-label="Variety, model or size"
+                className={`${field} sm:col-span-8 ${
+                  !d.variety &&
+                  isMissing(d, "model", "size", "storage", "ram", "variety", "grade", "material", "spec")
+                    ? needed
+                    : ""
+                }`}
+                placeholder={SPEC_HINT[d.category] ?? SPEC_HINT.other}
+                maxLength={100}
+                value={d.variety}
+                onChange={(e) => update(d.key, { variety: e.target.value })}
+              />
+            </div>
+
+            {d.missing.length > 0 && (!d.brand || !d.variety) && (
               <p className="mt-1 text-xs text-amber-700">
-                Missing: {d.missing.join(", ")}
+                Still needed: {d.missing.join(", ")}
               </p>
             )}
           </div>

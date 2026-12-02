@@ -112,7 +112,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
       quantity: Number(d.quantity),
       unit: d.unit,
       variety_or_spec: d.variety.trim() || null,
-      brand: null,
+      brand: d.brand.trim() || null,
       category: d.category,
     }));
     setBusy(true);
@@ -168,7 +168,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
             rows={5}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={"50 kg aloo\n100 L refined sunflower oil\n20 kg basmati rice"}
+            placeholder={"50 kg aloo\n100 L refined sunflower oil\n5 mobile"}
             className="w-full rounded-md border border-gray-300 bg-white p-3 text-gray-900"
           />
           <button

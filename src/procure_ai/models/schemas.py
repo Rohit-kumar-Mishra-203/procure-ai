@@ -57,6 +57,7 @@ class RankedSupplier(BaseModel):
     link: str
     price_type: str
     price_status: str  # ok | outlier | no price | ...
+    confidence: str = "quote"  # firm | indicative | quote
     price_per_base: float | None = None
     base_unit: str | None = None
     est_total: float | None = None
@@ -74,6 +75,7 @@ class ItemReport(BaseModel):
     typical_price: float | None = None
     typical_by_type: dict[str, float] = Field(default_factory=dict)
     benchmark_range: tuple[float, float] | None = None
+    best_pick_link: str | None = None
     suppliers: list[RankedSupplier] = Field(default_factory=list)
 
 

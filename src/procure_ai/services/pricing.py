@@ -24,7 +24,9 @@ def _to_number(s: str) -> float | None:
         return None
 
 
-def parse_price(c: SupplierCandidate) -> tuple[float, str] | None:
+def parse_price(
+    c: SupplierCandidate, item_base_unit: str | None = None
+) -> tuple[float, str] | None:
     """Return (price per base unit, base unit) or None if it can't be determined."""
     text = c.price_text or f"{c.title} {c.snippet or ''}"
     m = RUPEE_RE.search(text) or INR_RE.search(text)
@@ -60,5 +62,9 @@ def parse_price(c: SupplierCandidate) -> tuple[float, str] | None:
             base_qty = qty * factor
             if base_qty > 0:
                 return amount / base_qty, base_unit
+
+    # countable goods (phones, tools): a single listing price is the price of one piece
+    if item_base_unit == "pcs" and c.origin == "shopping":
+        return amount, "pcs"
 
     return None

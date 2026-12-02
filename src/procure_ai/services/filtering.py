@@ -36,7 +36,8 @@ WHOLESALE_HINTS = ("hyperpure", "lotswholesale", "udaan", "ninjacart")
 RETAIL_APPS = (
     "bigbasket", "blinkit", "zepto", "jiomart", "amazon", "flipkart",
     "dmart", "swiggy", "countrydelight", "starquik", "farmlokal",
-    "hariyalibasket",
+    "hariyalibasket", "croma", "reliancedigital", "vijaysales", "tatacliq",
+    "myntra", "meesho",
 )
 
 
@@ -75,29 +76,58 @@ def wrong_city(c: SupplierCandidate, city: str) -> bool:
     return any(x in text for x in OTHER_CITIES)
 
 
-def is_relevant(c: SupplierCandidate, item_name: str, city: str, spec: str | None) -> bool:
-    title = c.title.lower()
-    wanted = (item_name + " " + (spec or "")).lower()
+def _tokens(s: str) -> list[str]:
+    return [t for t in re.findall(r"[a-z0-9]+", s.lower()) if len(t) > 1]
 
-    if item_name.lower() not in title:
+
+def is_relevant(
+    c: SupplierCandidate,
+    item_name: str,
+    city: str,
+    spec: str | None,
+    category: str = "other",
+    brand: str | None = None,
+) -> bool:
+    title = c.title.lower()
+    text = f"{title} {(c.snippet or '').lower()}"
+    wanted = f"{item_name} {spec or ''} {brand or ''}".lower()
+    name_toks = _tokens(item_name)
+    brand_toks = _tokens(brand or "")
+
+    if category == "packed":
+        # real product titles say "Samsung Galaxy M35", not "mobile phone"
+        if brand_toks:
+            if not all(t in title for t in brand_toks):
+                return False
+        elif name_toks and not any(t in text for t in name_toks):
+            return False
+    else:
+        # every word of the item name must appear in the title
+        if name_toks and not all(t in title for t in name_toks):
+            return False
+        # drop obviously different products unless the user asked for them
+        if any(w in title and w not in wanted for w in BAD_WORDS):
+            return False
+
+    if LB_RE.search(title):  # US-style pound packs
         return False
-    # drop obviously different products unless the user asked for them
-    if any(w in title and w not in wanted for w in BAD_WORDS):
-        return False
-    # drop US-style pound packs
-    if LB_RE.search(title):
-        return False
-    # drop results for other cities
     return not wrong_city(c, city)
 
 
-def clean(candidates, item_name: str, city: str, spec: str | None = None):
+def clean(
+    candidates,
+    item_name: str,
+    city: str,
+    spec: str | None = None,
+    category: str = "other",
+    brand: str | None = None,
+):
     out = []
     for c in candidates:
         kind = classify(c)
         if kind == "blocked":
             continue
-        if not is_relevant(c, item_name, city, spec):
+        if not is_relevant(c, item_name, city, spec, category, brand):
             continue
         c.kind = kind
         out.append(c)
