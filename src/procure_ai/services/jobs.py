@@ -6,13 +6,23 @@ from sqlalchemy import select
 from procure_ai.config import settings
 from procure_ai.db import SessionLocal
 from procure_ai.models.db_models import Job
-from procure_ai.services.research import run_research
+from procure_ai.models.schemas import LineItem
+from procure_ai.services.research import run_research, run_research_items
+from procure_ai.usage import Usage, start_tracking
 
 ATTEMPTS = 2  # one automatic retry for temporary failures (rate limits, network)
 
 
+def _save_usage(job: Job, u: Usage) -> None:
+    job.groq_calls = u.groq_calls
+    job.prompt_tokens = u.prompt_tokens
+    job.completion_tokens = u.completion_tokens
+    job.serper_calls = u.serper_calls
+    job.pages_fetched = u.pages_fetched
+
+
 def run_job(job_id: str) -> None:
-    """Runs one research job and stores the result. Never raises."""
+    """Runs one research job and stores the result and its cost. Never raises."""
     with SessionLocal() as db:
         job = db.get(Job, job_id)
         # only start jobs that are still waiting: protects against double runs
@@ -21,22 +31,29 @@ def run_job(job_id: str) -> None:
         job.status = "running"
         db.commit()
 
+        usage = start_tracking()  # counts retries too, because they cost real money
         last_error = ""
         for attempt in range(1, ATTEMPTS + 1):
             try:
-                report = run_research(job.input_text, job.city)
+                if job.items:  # confirmed items from the review screen
+                    items = [LineItem.model_validate(i) for i in job.items]
+                    report = run_research_items(items, job.city)
+                else:  # older jobs that only stored text
+                    report = run_research(job.input_text, job.city)
                 job.result = report.model_dump(mode="json")
                 job.status = "done"
                 job.error = None
+                _save_usage(job, usage)
                 db.commit()
                 return
-            except Exception as e:  # noqa: BLE001 - a job must never crash the worker
+            except Exception as e:    
                 last_error = f"{type(e).__name__}: {e}"[:1000]
                 if attempt < ATTEMPTS:
                     time.sleep(5)
 
         job.status = "failed"
         job.error = last_error
+        _save_usage(job, usage)
         db.commit()
 
 

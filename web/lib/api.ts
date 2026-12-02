@@ -76,6 +76,7 @@ export type JobSummary = {
   job_id: string;
   status: string;
   city: string;
+  summary: string;
   created_at: string;
 };
 
@@ -88,6 +89,31 @@ export type Usage = {
   pages_fetched: number;
   token_cap: number;
   serper_cap: number;
+};
+
+export type ExtractedItem = {
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  variety_or_spec: string | null;
+  brand: string | null;
+  category: string;
+  missing_info: string[];
+};
+
+export type Extraction = {
+  items: ExtractedItem[];
+  assumptions: string[];
+  questions: string[];
+};
+
+export type ConfirmedItem = {
+  name: string;
+  quantity: number;
+  unit: string;
+  variety_or_spec: string | null;
+  brand: string | null;
+  category: string;
 };
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -138,8 +164,10 @@ export const api = {
     setToken(r.access_token);
   },
 
-  createJob: (text: string, city: string) =>
-    request<{ job_id: string; status: string }>("/jobs", json({ text, city })),
+  extract: (text: string) => request<Extraction>("/extract", json({ text })),
+
+  createJob: (items: ConfirmedItem[], city: string) =>
+    request<{ job_id: string; status: string }>("/jobs", json({ items, city })),
 
   getJob: (id: string) => request<JobOut>(`/jobs/${encodeURIComponent(id)}`),
   listJobs: () => request<JobSummary[]>("/jobs"),

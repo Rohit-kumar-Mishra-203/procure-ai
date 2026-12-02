@@ -1,14 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, clearToken, type JobOut, type JobSummary, type Usage } from "@/lib/api";
+import {
+  api,
+  clearToken,
+  type ConfirmedItem,
+  type JobOut,
+  type JobSummary,
+  type Usage,
+} from "@/lib/api";
+import ConfirmItems, { draftProblem, toDrafts, type DraftItem } from "./ConfirmItems";
 import ReportView from "./ReportView";
 
 export default function Dashboard({ onLogout }: { onLogout: () => void }) {
+  const [stage, setStage] = useState<"input" | "confirm">("input");
   const [text, setText] = useState("");
   const [city, setCity] = useState("Jaipur");
+  const [drafts, setDrafts] = useState<DraftItem[]>([]);
+  const [questions, setQuestions] = useState<string[]>([]);
+  const [assumptions, setAssumptions] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [active, setActive] = useState<JobOut | null>(null);
   const [jobs, setJobs] = useState<JobSummary[]>([]);
@@ -59,19 +71,62 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
     };
   }, [activeId, refresh]);
 
-  async function submit(e: React.FormEvent) {
+  // step 1: read the list and show it for review
+  async function review(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    setSubmitting(true);
+    setBusy(true);
     try {
-      const r = await api.createJob(text, city);
+      const ex = await api.extract(text);
+      if (ex.items.length === 0) {
+        setError("We could not find any products in that text. Try listing one item per line.");
+        return;
+      }
+      setDrafts(toDrafts(ex.items));
+      setQuestions(ex.questions);
+      setAssumptions(ex.assumptions);
+      setStage("confirm");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not read the list");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // step 2: start the search with the confirmed items
+  async function confirm() {
+    setError("");
+    for (const d of drafts) {
+      const problem = draftProblem(d);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    }
+    if (city.trim().length < 2) {
+      setError("Enter the delivery city");
+      return;
+    }
+    const items: ConfirmedItem[] = drafts.map((d) => ({
+      name: d.name.trim(),
+      quantity: Number(d.quantity),
+      unit: d.unit,
+      variety_or_spec: d.variety.trim() || null,
+      brand: null,
+      category: d.category,
+    }));
+    setBusy(true);
+    try {
+      const r = await api.createJob(items, city.trim());
       setActive(null);
       setActiveId(r.job_id);
+      setStage("input");
+      setText("");
       refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start the job");
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   }
 
@@ -99,43 +154,53 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
         </div>
       </header>
 
-      <form onSubmit={submit} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-        <label className="block text-sm font-medium">Product list</label>
-        <textarea
-          required
-          maxLength={5000}
-          rows={5}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={"10 kg potato\n100 L refined sunflower oil"}
-          className="w-full rounded-md border border-gray-300 p-3"
-        />
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label className="block text-sm font-medium">Delivery city</label>
-            <input
-              required
-              minLength={2}
-              maxLength={60}
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="rounded-md border border-gray-300 px-3 py-2"
-            />
-          </div>
+      {stage === "input" ? (
+        <form
+          onSubmit={review}
+          className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 text-gray-900"
+        >
+          <label className="block text-sm font-medium">
+            Product list (one item per line, Hindi or English)
+          </label>
+          <textarea
+            required
+            maxLength={5000}
+            rows={5}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={"50 kg aloo\n100 L refined sunflower oil\n20 kg basmati rice"}
+            className="w-full rounded-md border border-gray-300 bg-white p-3 text-gray-900"
+          />
           <button
-            disabled={submitting || !!running}
+            disabled={busy || !!running}
             className="rounded-md bg-black px-5 py-2 font-medium text-white disabled:opacity-50"
           >
-            {submitting ? "Submitting..." : "Find suppliers"}
+            {busy ? "Reading your list..." : "Review items"}
           </button>
-        </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-      </form>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+        </form>
+      ) : (
+        <ConfirmItems
+          drafts={drafts}
+          onChange={setDrafts}
+          questions={questions}
+          assumptions={assumptions}
+          city={city}
+          onCity={setCity}
+          onBack={() => {
+            setStage("input");
+            setError("");
+          }}
+          onConfirm={confirm}
+          busy={busy}
+          error={error}
+        />
+      )}
 
       {running && (
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
           Job is <strong>{active?.status}</strong>. Searching suppliers and checking prices.
-          This usually takes under a minute per item. You can leave this page open.
+          Each item takes about a minute. You can leave this page open.
         </div>
       )}
 
@@ -152,7 +217,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
         {jobs.length === 0 ? (
           <p className="text-sm text-gray-500">No jobs yet.</p>
         ) : (
-          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">
+          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white text-gray-900">
             {jobs.map((j) => (
               <li key={j.job_id}>
                 <button
@@ -161,12 +226,15 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
                     setActive(null);
                     setActiveId(j.job_id);
                   }}
-                  className="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-gray-50"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm hover:bg-gray-50"
                 >
-                  <span>
-                    {new Date(j.created_at).toLocaleString()} · {j.city}
+                  <span className="min-w-0">
+                    <span className="block truncate">{j.summary}</span>
+                    <span className="text-xs text-gray-500">
+                      {new Date(j.created_at).toLocaleString()} · {j.city}
+                    </span>
                   </span>
-                  <span className="text-gray-500">{j.status}</span>
+                  <span className="shrink-0 text-gray-500">{j.status}</span>
                 </button>
               </li>
             ))}

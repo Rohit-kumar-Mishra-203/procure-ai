@@ -34,7 +34,8 @@ class Job(Base):
         String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     status: Mapped[str] = mapped_column(String(20), default="queued")  # queued|running|done|failed
-    input_text: Mapped[str] = mapped_column(Text)
+    input_text: Mapped[str] = mapped_column(Text)  # readable summary of the items
+    items: Mapped[list | None] = mapped_column(JSON, nullable=True)  # confirmed items
     city: Mapped[str] = mapped_column(String(60))
     result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)

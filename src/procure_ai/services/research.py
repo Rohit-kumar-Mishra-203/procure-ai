@@ -176,12 +176,26 @@ def research_item(item: LineItem, city: str, enrich_top: int = 8) -> ItemReport:
     )
 
 
-def run_research(text: str, city: str, enrich_top: int = 8) -> ResearchReport:
-    extraction = extract_items(text)
+def run_research_items(
+    items: list[LineItem],
+    city: str,
+    assumptions: list[str] | None = None,
+    questions: list[str] | None = None,
+    enrich_top: int = 8,
+) -> ResearchReport:
+    """Research items that are already extracted and confirmed by the user."""
     return ResearchReport(
         city=city,
         generated_at=datetime.now(UTC).isoformat(timespec="seconds"),
-        assumptions=extraction.assumptions,
-        questions=extraction.questions,
-        items=[research_item(i, city, enrich_top) for i in extraction.items],
+        assumptions=assumptions or [],
+        questions=questions or [],
+        items=[research_item(i, city, enrich_top) for i in items],
+    )
+
+
+def run_research(text: str, city: str, enrich_top: int = 8) -> ResearchReport:
+    """Extract from free text, then research. Used by run_report and older jobs."""
+    extraction = extract_items(text)
+    return run_research_items(
+        extraction.items, city, extraction.assumptions, extraction.questions, enrich_top
     )
