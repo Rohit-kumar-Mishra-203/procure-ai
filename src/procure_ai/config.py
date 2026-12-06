@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     groq_model: str = "llama-3.3-70b-versatile"  # verify in Groq console
     database_url: str = ""
 
+    # IndiaMART data through an Apify actor (leave empty to use Google only)
+    apify_token: str = ""
+    apify_actor_id: str = ""
+    apify_input_template: str = ""
+    apify_max_results: int = 20
+
     jwt_secret: str = ""
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60
@@ -22,16 +28,16 @@ class Settings(BaseSettings):
 
     # usage controls
     max_jobs_per_day: int = 20
-    max_active_jobs: int = 3  # queued + running at once, per user
-    monthly_token_cap: int = 3_000_000  # Groq prompt + completion tokens, per user
-    monthly_serper_cap: int = 1_500  # Serper calls, per user
+    max_active_jobs: int = 3
+    monthly_token_cap: int = 3_000_000
+    monthly_serper_cap: int = 1_500
 
     # caching (0 turns a cache off)
     search_cache_hours: int = 12
     page_cache_hours: int = 24
 
-    environment: str = "development"  # set ENVIRONMENT=production when deployed
-    cors_origins: str = "http://localhost:3000"  # comma-separated
+    environment: str = "development"
+    cors_origins: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -42,6 +48,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment.lower() == "production"
+
+    @property
+    def apify_enabled(self) -> bool:
+        return bool(self.apify_token and self.apify_actor_id and self.apify_input_template)
 
     @field_validator("database_url", mode="before")
     @classmethod

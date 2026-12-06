@@ -6,11 +6,12 @@ from pydantic import ValidationError
 
 from procure_ai.config import settings
 from procure_ai.models.schemas import CATEGORIES, ExtractionResult
+from procure_ai.observability import instrument
 from procure_ai.services.units import normalize
 from procure_ai.usage import record_groq
 
 # max_retries: the Groq SDK waits and retries on rate limits (429)
-client = Groq(api_key=settings.groq_api_key, max_retries=5)
+client = instrument(Groq(api_key=settings.groq_api_key, max_retries=5))
 
 SYSTEM_PROMPT = """You extract product line items from text for a procurement tool used by shopkeepers in India.
 

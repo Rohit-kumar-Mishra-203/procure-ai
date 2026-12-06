@@ -1,29 +1,392 @@
 
-##### [1] 50 kg aloo | Bhilwara
+##### [1] 50 kg potato | Bhilwara
 ITEM: potato | brand=None | spec=None | qty=50.0 kg | cat=loose
-   mandi ref: (10.0, 11.0) per kg
-   1. firm             14.26/kg | hyperpure.com | Buy Potato Market Bag 50 Kg Online at Wholesale Price i
-   2. quote                   - | mandipe.com | Potato wholesale supplier in Bhilwara, Rajasthan — bulk
-   3. quote                   - | hyperpure.com | Buy Potato Market Bag 50 Kg Online at Wholesale Price i
-   4. quote                   - | justdial.com | Top Potato Exporters in Bhilwara near me
-   5. quote                   - | indiamart.com | Fresh Potatoes for Export - Naveen Vegetable Company
+   mandi reference: (10.0, 1300.0) per kg
+   typical by type: {'directory quote': 14.5, 'supplier': 13.5}
 
-##### [2] 20 kg pyaz | Bhilwara
-ITEM: onion | brand=None | spec=None | qty=20.0 kg | cat=loose
-   mandi ref: (20.0, 45.0) per kg
-   1. firm              60.5/kg | hyperpure.com | Onion (Big Size), 20 Kg
-   2. indicative        40.0/kg | m.indiamart.com | Onion in Bhilwara - Latest Price & Mandi Rates from Dea
-   3. quote                   - | aajjo.com | Onion Manufacturers & Suppliers in Bhilwara | Price Lis
-   4. quote                   - | mandipe.com | Onion wholesale supplier in Bhilwara, Rajasthan — bulk 
-   5. quote                   - | balajifruitcompany.in | Wholesale onions, delivered to Bhilwara, Rajasthan.
+   --- WHOLESALE / BULK (28) ---
+   1. [supplier] [firm] Rs 10/kg ~ Rs 500 total
+      google.com | Red Potatoes Wholesalers & Distributors in India
+      https://www.google.com/goto?url=CAESdQHEIkXXIdjRrl8RSHJJgOqa9xPiBAG5TwCh5O7bwjLLWWJsZN6yesW4uc8B59NBMmG0x_jkQwL6imQ7lwJBdEVTJqiYqQ0DEqZBp0wr_yMlJqDN6ctuvaevYJQHlz9gZ4SslpqPjr5N1zVvk2mv-l1WvzRbMQ&gsessionid=EEze6NduVGnBukwy5lJ2Rz2wtLQbfT0CQ4AaUDBsFTkTR-ljN5GoQA#offer2
+   2. [supplier] [firm] Rs 13/kg ~ Rs 650 total
+      google.com | Red Potatoes Wholesalers & Distributors in India
+      https://www.google.com/goto?url=CAESdQHEIkXXIdjRrl8RSHJJgOqa9xPiBAG5TwCh5O7bwjLLWWJsZN6yesW4uc8B59NBMmG0x_jkQwL6imQ7lwJBdEVTJqiYqQ0DEqZBp0wr_yMlJqDN6ctuvaevYJQHlz9gZ4SslpqPjr5N1zVvk2mv-l1WvzRbMQ&gsessionid=EEze6NduVGnBukwy5lJ2Rz2wtLQbfT0CQ4AaUDBsFTkTR-ljN5GoQA#offer3
+   3. [supplier] [firm] Rs 14/kg ~ Rs 700 total
+      google.com | Red Potatoes Wholesalers & Distributors in India
+      https://www.google.com/goto?url=CAESdQHEIkXXIdjRrl8RSHJJgOqa9xPiBAG5TwCh5O7bwjLLWWJsZN6yesW4uc8B59NBMmG0x_jkQwL6imQ7lwJBdEVTJqiYqQ0DEqZBp0wr_yMlJqDN6ctuvaevYJQHlz9gZ4SslpqPjr5N1zVvk2mv-l1WvzRbMQ&gsessionid=EEze6NduVGnBukwy5lJ2Rz2wtLQbfT0CQ4AaUDBsFTkTR-ljN5GoQA#offer4
+   4. [directory quote] [indicative] Rs 14.5/kg ~ Rs 725 total
+      indiamart.com | Fresh Potato, Packaging Size: 50 at ₹ 14.5/kilogram in Bhilwara | ID: 
+      min order: Packaging Size: 50
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/proddetail/fresh-potato-20136633230.html?srsltid=AY6E963K_maJQIw_5TDgpCV59F0CSG96mbMsIy9VOGjzVCvC5xtVav1s#offer1
+   5. [supplier] [firm] Rs 20/kg ~ Rs 1,000 total
+      google.com | Lady Rosetta Potato In Bhilwara - Prices, Manufacturers & ...
+      https://www.google.com/goto?url=CAEShAEBxCJF1_TfAJF8Phf0GeP3Vp5i6bFZOpdpsWAdOXp_4Cx5hgHeG0ZHQ-BltR2oTmu7m4gXtqZHgW8KDlcQw2vLdwmy5epjqGg5naYt-Bert_lkyL24GQbHPnI2Ccy6OL8q1TScoCSbguNp0A1J6knW3K6LvwRMF1O3xy4fP_njOIQjWc0&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow#offer5
+   6. [supplier] [quote] no price (ask quote)
+      google.com | Lady Rosetta Potato In Bhilwara - Prices, Manufacturers & ...
+      ! Price looks unreliable, ask the supplier for a quote
+      https://www.google.com/goto?url=CAEShAEBxCJF1_TfAJF8Phf0GeP3Vp5i6bFZOpdpsWAdOXp_4Cx5hgHeG0ZHQ-BltR2oTmu7m4gXtqZHgW8KDlcQw2vLdwmy5epjqGg5naYt-Bert_lkyL24GQbHPnI2Ccy6OL8q1TScoCSbguNp0A1J6knW3K6LvwRMF1O3xy4fP_njOIQjWc0&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow#offer6
+   7. [supplier] [quote] no price (ask quote)
+      google.com | Salted Snacks in Bhilwara, Rajasthan | Get Latest Price ...
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAEScQHEIkXXul11yL_J78oBcO_y5pxplAvP3UN03m0_c36LcN6r8v44N78SYbDbEBHwvmkWTyDLSOONNrlOW5dclBdSYtsxSGaqTFSwVldmDRVaFmPbcx-i8hyLn29BKLvy1kjmIChWUMh5qKZJglS09r1s&gsessionid=EEze6NduVGnBukwy5lJ2Rz2wtLQbfT0CQ4AaUDBsFTkTR-ljN5GoQA
+   8. [supplier] [quote] no price (ask quote)
+      google.com | Vegetable Powders in Bhilwara, Rajasthan
+      ! Price looks unreliable, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESdQHEIkXXnaoitueThZbuyebzKA4_YahgQGwGHkDFNW-XCAavq2yucUuuPHgQFo-ud0DfDe4Nl7iQV1g2VZy6kIv7CeFj3NzLfA1xX6gq-7BoOR3YY1fw27q19wyD87jWrjh071Erj0ZBj4WheWX3vpav90n-Og&gsessionid=EEze6NduVGnBukwy5lJ2Rz2wtLQbfT0CQ4AaUDBsFTkTR-ljN5GoQA
+   9. [supplier] [quote] no price (ask quote)
+      google.com | Root Vegetables Price in Bhilwara - IndiaMART
+      ! Price looks unreliable, ask the supplier for a quote
+      https://www.google.com/goto?url=CAEScwHEIkXX4iWYr9esEG0XlSw2gPY19ppA_-NLsdhFKrXVyTbuHsYG1-rfPaN-uGo-wbqR-o-OKmo8frimbaNcM-YsjEuh5dy_KV6HFAtN89yVcxFWi_B4Wcuga1Mgw4ifMTlzA7Ox6SUTbx5cxLGlrtbDpPU&gsessionid=EEze6NduVGnBukwy5lJ2Rz2wtLQbfT0CQ4AaUDBsFTkTR-ljN5GoQA
+   10. [supplier] [quote] no price (ask quote)
+      google.com | Red Potatoes Exporters from India
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESdQHEIkXXsm3Y_Ku8YM6jTYxKyNlI02h89Y_jsFTEJAiGXR760LwFwN4wCmcQH2oBnjhRg_vICwlNPIwmLVFWibQrsHmjaYH1vRDyTUjiN6OVBW6-KUbYbKm7hhhwvMZGX4LtJqNEbkroSpAg3qXgS8aEPoFHtw&gsessionid=EEze6NduVGnBukwy5lJ2Rz2wtLQbfT0CQ4AaUDBsFTkTR-ljN5GoQA
+   11. [supplier] [quote] no price (ask quote)
+      google.com | Organic Potatoes Manufacturers, Suppliers In Bhilwara
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESgQEBxCJF16_UoW7vz1msynRMgxGFOsdypFQxuJ932Cz1FN_6aGhV3Kk3KwIasHJhy3K1fmsuSWv5ShWqKwKLhldOPPI8L5F_2hjvRKYy095v6c6sUVYcrB80ZUtLgWHdJ8BO_e5F-nETXu2ZTXQ7MSxp05BzvhtPxYsCrt6K1bB5zyQ&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow
+   12. [supplier] [quote] no price (ask quote)
+      google.com | Brown Raw Potatoes - Naveen Vegetable Company
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESfwHEIkXXtef0_JS45SwJFoMgEaNnwXsKp8C6MljSp-SHdO5yHJBNZzYsh9uE4rRZd458oKWFGAfNYhpUvWB4NUyoHvKRtVNR111D-NfFCtsrTN8Ln4RxK0aTi0U13IyrwL-w8ETHBYdd1FMf5CoWs3YkfcjDvn052MBT2iNNhpI&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow
+   13. [supplier] [quote] no price (ask quote)
+      google.com | Fresh Potato Manufacturers Suppliers In Bhilwara
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESfQHEIkXXc64uZjIMvxG0NHMx0EdeKScEW2Di-fMw19to6h3hti0_0pfsqhu6C0ovkPXwzcbxPqvumwxZG4sZyT238PyCfWMxfbi9-VjQ2Irtk7u9N7DlTbN1ajyjfq5sTFOtZ5i97zfgZ-yW1YqYfWU6JjkJEHYKtsKqS3XG&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow
+   14. [supplier] [quote] no price (ask quote)
+      google.com | Potato Cutter Manufacturers, Suppliers In Bhilwara
+      https://www.google.com/goto?url=CAESfgHEIkXXpqbtMxtUwV3sVHt7dprbptYO6_SB27e1g_WQcsk3OzQz-kuHFlGUinsd8ohw3hW0GQacnrO82Uu1kGMaTrUplSsqyF_RfnpcfrisvEMRXvf03vrDHVeUO4vRmxMFv2GfXSuhbxMj851wOqeuzdulsK81XUARqdIXNQ&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow
+   15. [supplier] [quote] no price (ask quote)
+      google.com | Fresh Potato - Naveen Vegetable Company
+      ! Price looks unreliable, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESeQHEIkXXPwQCGTxzuHSu4KgvKn9EMfGEgAQ2PSbm6GiBhMAztAbjdKAbhGxIBL9XpSNPgpvCtTUsDtfBtoBxSwmUF8x4W_bf6ZJdKBefHMSGwMi4CY0A3Sf2KA0ymdYKYhdwA28Ri9QeGXQIwlY7cy-q1_yNHhdJUr8&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow
+   16. [supplier] [quote] no price (ask quote)
+      google.com | Yellow Potato By Naveen Vegetable Company
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESegHEIkXXf3DtQsYKFDMf_qxmixZllVxMV929QPXzyzgKp85G7N6gwJzS_tyZz4dPgTmYtT5ezq60ph_uQicai6sSQYygpYYHQ2WEzzW0QOaa6L1Qs70WtlKSsTTeT9GMH1JQVUmoFaQRHic_C9UNklvPSFlyQy5Ojp0r&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow
+   17. [supplier] [quote] no price (ask quote)
+      google.com | Potato Peeler Machine In Bhilwara - Prices, Manufacturers & ...
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAEShgEBxCJF1y89HA8j-q_8CGL9YUDkiPF3O9JAodVP5JAC4k5pyGyvryJH0Tmd6rQJmALyD5IvhAQ7ISmkNoo2CZbR4fnPDR6AvzdCGr1BLqICg1sCzTCpMi385iA-_C6_TkqKLU7HfjNe7RtzQYnVCUa4sE2eYCFuE4GSX4iJmQQpNe_mxgffHQ&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow
+   18. [supplier] [quote] no price (ask quote)
+      google.com | Round Natural Color Red Potatoes - Tradeindia
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAEShwEBxCJF11JcLxb1ofBOW-Ae2L_28rqbuZucKl6_ENldrCY1qe2tx13hTw_mGmmF16eVblc_Yt7qlnXhg4-YQL9BbDselhyVmndXXRqUkq_najNwwsw8ajv1z4ODjciL7HbZj_YZddKjX9FJ5_wJtnAiTjcItxWw_Nfvlu47SLOKzo5ur7JitQk&gsessionid=-mM-ayDGcj25u0C5NHHum6TFrHrSxyMI_7fWZAF6_sxmHcNAd7-0Ow
+   19. [directory quote] [quote] no price (ask quote)
+      tradeindia.com | Red Potatoes Manufacturers, Suppliers In Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/bhilwara/red-potatoes-city-183713.html
+   20. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Fresh Potatoes for Export - Indian Origin Trader - Wholesaler / Distri
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/naveen-vegetable-company/fresh-potato.html?srsltid=AY6E961mbnjS7H5T2J4FmDnfmP10v9ZTuL1utMIJEja_N5md582jbTzV
+   21. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Yellow Potato at ₹ 12000/metric ton | Bhilwara | ID: 6231532173
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/proddetail/yellow-potato-6231532173.html?srsltid=AY6E961Lc5m9KfSOdRtIzbdaWZd-7gcB0NVroJjNRtYCM54_Wt2VZeaE
+   22. [directory quote] [quote] no price (ask quote)
+      justdial.com | Potato Planter in Bhilwara - Efficient, Durable & High-Capacity Plante
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/jdmart/Bhilwara/Potato-Planter/jdm-1227268-ent-2-13290400
+   23. [directory quote] [quote] no price (ask quote)
+      justdial.com | Potato Exporters in Bhilwara - Page 3
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Potato-Exporters/nct-10383249/page-3
+   24. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Yellow Potato at ₹ 12000/metric ton | Bhilwara | ID: 6231532173
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/proddetail/yellow-potato-6231532173.html?srsltid=AY6E961mggGMCeSMbbRKSPZQD-cH0r06e1eYEpm-V1vf-7Tw4esx3NGP
+   25. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Brown Raw Potato, Packaging: Plastic Bag
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/proddetail/brown-raw-potatoes-18953526530.html?srsltid=AY6E963jTn1NBTHQDcyLyfVDQiuVj5JOjm8ZOkR43phtCds7OZ1jc0bN
+   26. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Organic Potato at ₹ 12000/metric ton | Bhilwara | ID: 18953578148
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/proddetail/organic-potato-18953578148.html?srsltid=AY6E960oCkuIzP2fyGfKZG4RPv-IuWw13QPp1J1AqGsb8ibKVgMwrvwX
+   27. [directory quote] [quote] no price (ask quote)
+      justdial.com | Top Potato Papad Dealers in Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Potato-Papad-Dealers/nct-11613025
+   28. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Fresh Potatoes for Export - Indian Origin Trader - Wholesaler / Distri
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/naveen-vegetable-company/fresh-potato.html?srsltid=AY6E961O-92FOZxCt1vrR1HNuNH3-pT16YXBzUbQx9imt2qSCAymi1nJ
 
-##### [3] 15 L refined sunflower oil Fortune | Jaipur
-ITEM: sunflower oil | brand=Fortune | spec=refined | qty=15.0 l | cat=packed
-   1. firm              128.0/l | mydukaan.io | Buy Fortune Sunflower Refined Oil online from A. V. Gr♋
-   2. firm              171.0/l | zepto.com | Fortune Refined Sunflower Oil - Buy at ₹171 Online | In
-   3. firm              171.0/l | zepto.com | Fortune Refined Sunflower Oil - Buy at ₹171 Online | In
-   4. firm              230.0/l | bigbasket.com | Buy Fortune Oils & Rice Online at Best Prices|Free ship
-   5. indicative        136.0/l | bigbasket.com | Fortune Sun Lite Refined Sunflower Oil 500 ml Pouch
+   --- RETAIL / OTHER (0) ---
 
-##### [4] 25 kg basmati rice | Jaipur
-ITEM: rice | brand=None | spec=basmati | qty=25.0 kg | cat=loose
+##### [2] 50 kg onion | Bhilwara
+ITEM: onion | brand=None | spec=None | qty=50.0 kg | cat=loose
+   mandi reference: (35.0, 55.0) per kg
+   typical by type: {'directory quote': 40.0, 'supplier': 46.0}
+
+   --- WHOLESALE / BULK (25) ---
+   1. [directory quote] [indicative] Rs 30/kg ~ Rs 1,500 total
+      m.indiamart.com | Onions at best price in Bhilwara by Dilip Agro | ID: 20137050012
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://m.indiamart.com/proddetail/onions-20137050012.html#offer3
+   2. [supplier] [firm] Rs 35/kg ~ Rs 1,750 total
+      google.com | Yellow Onion
+      https://www.google.com/goto?url=CAESvwEBxCJF1_furSvffx9kzn4vPNw6GbL4keGEBh-KY9pmDbIPaq4KKwNAFOXj7Hm62eXqABxo0NS-u1heY-egFCoHD1Ajx_Qya2T9eXFD3IPOsyrA_QAF_-d6BTNuJTetvKMY3yplmPKKNHps1DNVMprJk_Bl3r3S9QrefKrIV3Dek1_toJzh5I9KnWbvgup0BYX5xRFdi42OLOeQYVJ99yll2ekFiftLN2faaSjpXeJoHP9cBpK9-MXTtO4ZwHL_JA&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ#offer6
+   3. [directory quote] [indicative] Rs 40/kg ~ Rs 2,000 total
+      m.indiamart.com | Onion in Bhilwara - Latest Price & Mandi Rates from Dealers ...
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://m.indiamart.com/city/bhilwara/onion.html#offer1
+   4. [directory quote] [indicative] Rs 40/kg ~ Rs 2,000 total
+      dir.indiamart.com | Onion in Bhilwara - Latest Price & Mandi Rates from ...
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://dir.indiamart.com/bhilwara/onion.html#offer4
+   5. [supplier] [firm] Rs 46/kg ~ Rs 2,300 total
+      google.com | Organic Yellow Onion
+      https://www.google.com/goto?url=CAESyAEBxCJF16iz25qBODEQUkfaa3zZbmuvEq0ouhgAA818mCBpTQZoMUBwWNaYG5wlPbH1hm9PwlXnHk9HMkqhKAyc8kv4jgJ7XIo9Ye6P4gB4j7xWPEckbucQv9WUFWBtphAqWcPoWC1DQLhnghem68fbdrHAD9W4Ok1KXVcIx4UWi9FWslkh1Y4XrJBB9qEJFvJdNuRO-_aAv-r84NrSUebCtCljphwkEPNF51VJ2HW3uOiolLTAwBSBXZIGQm_g0JrhLF_bwrHkBA&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ#offer9
+   6. [supplier] [firm] Rs 50/kg ~ Rs 2,500 total
+      google.com | Onion, 50 mm at ₹ 50/kg in Bhilwara | ID: 2855104294373
+      https://www.google.com/goto?url=CAESugEBxCJF10_NMNKU6LYXUwCP5VHfAPtqMB1JSS7AUVbTDkee2vgM8g9rVl7RS3JZPbmtnW4qYcMjhkGiLbrtXzkMK19dORE9iEEI4xHFHTpWQ1pXUvXuF5Pa0KgDkcgfuRoKZTFh6JsGD81CCr2qxfgyLE_n7VgOjIG2BRCWkzn6hLXpEhP2Se7-nKnXWTCvI700f3-zL-viMCjZfmA7UwKnAKJ5qMrFYXEFQmbaOvF6_-jQB3UQFpsaGdQ&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ#offer7
+   7. [directory quote] [indicative] Rs 50/kg ~ Rs 2,500 total
+      indiamart.com | Onion, 50 mm at ₹ 50/kg in Bhilwara | ID: 2855104294373
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/proddetail/onion-2855104294373.html?srsltid=AY6E962N-pDdAMhXceB92xAMiEWKjVLnzPiTQ3uGjrnrOlOUrkupi2lA#offer12
+   8. [supplier] [quote] no price (ask quote)
+      aajjo.com | Onion Manufacturers & Suppliers in Bhilwara | Price List 2026
+      stock: In Stock | min order: 50 kg
+      ! No price found, ask the supplier for a quote
+      https://www.aajjo.com/bhilwara/ready-to-eat-instant-food-mixes/onion
+   9. [supplier] [quote] no price (ask quote)
+      google.com | Onions
+      ! Price looks unreliable, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESuQEBxCJF1xav4I6XJ7uIcCbif8sK5mXvNWk6c6ih29ELcPoIPEpUv97WLi_zscMQQSTM1QFE1JMr7k4qzlEeabGjcaF2dBTfAJ_zbEu0zd5MhP0iNMz_iUeYZXDIPe2bCHFjX6FzVYEqZA1eu6ULuf7-GXz-fok9-0-QHg7SBfXgboQIXziimVcofUnQbwx4VuDw_IzRJONS4cj-aovLq-POSX7EvM10Nqkjzn2NdpGyswrZ-OuWUozBWA&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ#offer8
+   10. [supplier] [quote] no price (ask quote)
+      google.com | Shallots Red Onion at ₹ 10/kilogram in Bhilwara | ID
+      ! Price looks unreliable, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESvQEBxCJF1_CeLSFxjS7rkH2BBgJXSsxjbwc8FRr94u5NNoGIVupdnIZo8mDHJfCdphUtsfIjQiNSEyZP32APuDK-Lkx1MtnNWYPJFjRlqunjPnSjxDjzi2zS_GUhjIy6N-AIMwTyqPI9QQz2qSOEuXH2WGsoWBdSgl3io_3HHSHFUz2ITc73jMFrxNaFPU-hcYeQ0LrvZYXcrV4Hxgughaa1Pwll7BlNS_fNOIKADJbeaovitXGpwa5g20hNhpA&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ#offer10
+   11. [supplier] [quote] no price (ask quote)
+      google.com | Shallots Red Onion at ₹ 10/kilogram in Bhilwara | ID
+      ! Price looks unreliable, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESvQEBxCJF1_CeLSFxjS7rkH2BBgJXSsxjbwc8FRr94u5NNoGIVupdnIZo8mDHJfCdphUtsfIjQiNSEyZP32APuDK-Lkx1MtnNWYPJFjRlqunjPnSjxDjzi2zS_GUhjIy6N-AIMwTyqPI9QQz2qSOEuXH2WGsoWBdSgl3io_3HHSHFUz2ITc73jMFrxNaFPU-hcYeQ0LrvZYXcrV4Hxgughaa1Pwll7BlNS_fNOIKADJbeaovitXGpwa5g20hNhpA&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ#offer11
+   12. [supplier] [quote] no price (ask quote)
+      balajifruitcompany.in | Wholesale onions, delivered to Bhilwara, Rajasthan.
+      delivery: Lead time: as per order | phone: +91 99286 63245 | email: balajifruitcompany4@gmail.com
+      ! No price found, ask the supplier for a quote
+      ! Confirm delivery to Bhilwara: Lead time: as per order
+      https://www.balajifruitcompany.in/onions/bhilwara
+   13. [supplier] [quote] no price (ask quote)
+      google.com | Fresh Pink Onion at ₹ 15000/metric ton | Bhilwara
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESxAEBxCJF11sFxisp1KyjVf14mgy501fcUJb1DLjSlIye-OCIwScwjuvsQOizeeGreYkrp59B-0QyzWBs7YVrJvN-jDzjL-X5IF2pWeMxhjAQUibEvUQpOPVA-QUOXxHo225TcyTgvKNCdrdqsoGvBZWbXCzYmwnheC8KXfljqxstZC124NrSba6KkqGCF7kJYg_HCrwjVm7rFZPG7etpFbPIFUrBly9Lj78gYrahkOtq2KwixepcFds7YpzZSn1mlECB_MG3&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ
+   14. [supplier] [quote] no price (ask quote)
+      google.com | Fresh Yellow Onion
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESxgEBxCJF15towJ-4GgQQh8Ufphibq_hyeNT5fc7iD--OFdRIIK1sVb53xLolRwhFhN2Djh-U4QELrJfObQfqMpOHv11jP2nGuiLqj_YGKFhclxXqU9LNFBMT-Rgokyi3GRb6Qe3qBji7nEeHWunbGD1b8FAEy4OGq9vHTMMqwwBoWS7-qf2H0wuHmFZ4A1ZszFF7eRaCsHuaFUhJs7PC0iygQIgCRDEOKqgmakGCECUxNWU-3gXpA72Crj-rSuarYuuGY8Oljls&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ
+   15. [supplier] [quote] no price (ask quote)
+      google.com | mayur-gavran-onion seeds
+      ! Price looks unreliable, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESzAEBxCJF13fkkt1bgjUtx6hXN5M87VlCLWAILFnHnIzGkqXEH2iM2nnzss_o6ee4WmCAGDCOA6dBHqtBGeUevF7i_lOBzeHj0N_5jRJ_1nyO8fMkTnv-DKmEdE1uoUL5E42PU82cSOzdR34J_amG53ADcu37rf5IzNvi1eEepECW50Nv2q2Wjven2_2J-DfT9q4WXlV-i09IFfolCRQDhx1_SSPvlawbjhwi13Dcjoj6wARqEjdazLiwYWkEQTptiw0k9UuuBsDVvNAL5AI&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ
+   16. [supplier] [quote] no price (ask quote)
+      google.com | A Grade Fresh Red Onions for Export - India Origin, 55Mm+
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAES2wEBxCJF130LBTA2DAss8eceCy__N0mVQfAxjeOrVJrO_4Bho_dpjSmmU_U_HKpR2ir3JhZPLMwyRY5zlIev1lcANz-y0ukmaXHZ-SNA3FQ7pR4OLHdUGlrVVTDVDt2WBY63GEX0DBJjl7rS-5SYn7_pQy0mhNcWrcuaXNM421BPaVbFnAwZVjrCHp1zW-gSAjL9OoP4_fgGVmTA7jRIrXc3aV99HM3Gbj73Zp2pedQBowub2aJVYL819oB1m6eSeGCXqbulnvXWlzkxYrHX2L-fTqCj9D_fSqiRZaA&gsessionid=UryCoxbOoK-44i3Hnt9XN_DiQWxySCnujkRMUAjsoMi4FPKIE7C_DQ
+   17. [supplier] [quote] no price (ask quote)
+      mandipe.com | Onion wholesale supplier in Bhilwara, Rajasthan — bulk lots
+      ! No price found, ask the supplier for a quote
+      https://mandipe.com/supply/onion-wholesale-supplier-in-bhilwara
+   18. [directory quote] [quote] no price (ask quote)
+      m.indiamart.com | Onion in Bhilwara - Latest Price & Mandi Rates from Dealers ...
+      ! Price looks unreliable, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://m.indiamart.com/city/bhilwara/onion.html#offer2
+   19. [directory quote] [quote] no price (ask quote)
+      dir.indiamart.com | Onion in Bhilwara - Latest Price & Mandi Rates from ...
+      ! Price looks unreliable, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://dir.indiamart.com/bhilwara/onion.html#offer5
+   20. [directory quote] [quote] no price (ask quote)
+      tradeindia.com | Round Medium Size Yellow Onion at 15000.00 INR in Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/products/medium-size-yellow-onion-7206124.html
+   21. [directory quote] [quote] no price (ask quote)
+      justdial.com | Top Dehydrated Onion Manufacturers in Bhilwara near me
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Dehydrated-Onion-Manufacturers/nct-10919467
+   22. [directory quote] [quote] no price (ask quote)
+      tradeindia.com | Red Onion Manufacturers, Suppliers In Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/bhilwara/red-onion-city-183713.html
+   23. [directory quote] [quote] no price (ask quote)
+      tradeindia.com | White Onion Manufacturers, Suppliers In Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/bhilwara/white-onion-city-183713.html
+   24. [directory quote] [quote] no price (ask quote)
+      justdial.com | Top Onion Distributors in Bhilwara - Best Onion Distribution Centers
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Onion-Distributors/nct-10343456
+   25. [directory quote] [quote] no price (ask quote)
+      tradeindia.com | Fresh Onion Manufacturers, Suppliers In Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/bhilwara/fresh-onion-city-183713.html
+
+   --- RETAIL / OTHER (0) ---
+
+##### [3] 10 ceiling fan Crompton | Bhilwara
+ITEM: ceiling fan | brand=Crompton | spec=None | qty=10.0 pcs | cat=packed
+   typical by type: {'directory quote': 2100.0, 'supplier': 1625.0}
+
+   --- WHOLESALE / BULK (30) ---
+   1. [supplier] [firm] Rs 1200/pcs ~ Rs 12,000 total
+      google.com | Long Line Electric Table Fan at 1100.00 INR in Bhilwara
+      min order: 50
+      https://www.google.com/goto?url=CAESiQEBxCJF14yt-BIK3oAp8ZxdUBlvM21j3VpqEgnuUs9cGlYtmnBmn76rQHLjK5zQvigW5yyEEDwro7iFkzSQioWK_T0YnwyjKSMWCfXb8WOAmBeHCHnjvx4ye0uBaRbuVTr-q4B16zIgcZaISIOsI5g8JIpJfCHMDcthoP62OtKvhV_BgcrQWOqGng&gsessionid=xwnRHR9CcqXlQdu18tBAfcMatZFoxWTFM1SFewU3mzxwWnqfJcr57w#offer9
+   2. [directory quote] [indicative] Rs 1450/pcs ~ Rs 14,500 total
+      tradeindia.com | Crompton Fans - Price, Dealers & Top Quality Fans in India
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/manufacturers/crompton-fans.html#offer7
+   3. [supplier] [firm] Rs 1470/pcs ~ Rs 14,700 total
+      google.com | Ceiling Fans Retailers & Dealers in Bhilwara
+      https://www.google.com/goto?url=CAESdwHEIkXXqce5C4qesrxQK6YeCbq7Vn9bISECc2QIw5hFkIpM3xpoYAU1Y9j59zwTV7Onm7AQ1yj3Z-28GQ1imEEfN4NScx7gwiw910QmyzZaIuV1x78PqVXu44x9qpgs9A39DjZVA8cyGzVuHbmKFSJMFv7HOYJh&gsessionid=ORL5Z-iqoZfSoKkIEFpx9gY1Xs2_ZDDgknV0RHye178LChTRZL8q_A
+   4. [supplier] [firm] Rs 1500/pcs ~ Rs 15,000 total
+      google.com | Electric Motor - Crompton Water Moter Wholesaler ...
+      https://www.google.com/goto?url=CAESxAEBxCJF17M3ONnfZUvKjdOdOnJqUWazWQhSUR9VaEb3zO2KylbDcNrXJWgqJ1wHpni0K7lhTacjBoVqhhLRjz0ggZFj0YT0xdJBVWKODqdbELA46sLZ3buyzd5QUJaMaZ3lRPw8fFkhIaQlNfoVhsDaCQQZWrQcYkU0XE8lWRrV0HDSuxwJJE1fb_GnhQ89tvsENLgQbvS2HAR9-92-creh_xJG-U9y16TNVHEfcxmvux8ZyDL83cJlTX8bJwFAL0egaNW0&gsessionid=ORL5Z-iqoZfSoKkIEFpx9gY1Xs2_ZDDgknV0RHye178LChTRZL8q_A#offer6
+   5. [supplier] [firm] Rs 1750/pcs ~ Rs 17,500 total
+      google.com | Crompton Super Briz Deco Ceiling Fan, 390 RPM, 3 Blades
+      https://www.google.com/goto?url=CAES2AEBxCJF13KiCkPsviU7IkixS6MwBdzvsAXgrdH0-8Nbrkxbo2lJF-7v_Llvt2CDGDv4IQfvNYgjgdu6BIoSFMqrpJykPCuxvQ_cSidYkS19z5K58iDxhvBPdhYL-urq7-nVuegPzCKKPxCCJI6TfZiHRaeMavcRsVaZQxu50vHRbNZsO0UK9E9m7rsWc6B8dq0o6zegIZ2RSvmUY8LizD7xs4yjmjk1s8tSwEswVnbC4p-IXwEAZWCJ2WYXbaTSIeIiTvIKFY1Tr1hPysXGoVjcYB7n5p4KRkg&gsessionid=ORL5Z-iqoZfSoKkIEFpx9gY1Xs2_ZDDgknV0RHye178LChTRZL8q_A#offer3
+   6. [supplier] [firm] Rs 1800/pcs ~ Rs 18,000 total
+      google.com | Crompton 1200 Mm Sweep Ceiling Fan, 3 Blades, 380 RPM
+      https://www.google.com/goto?url=CAES2AEBxCJF17veLpDbSgeMv5WsPL3arAqpC9_D3riE7Cx_8jJS9XQVBl-8PaunhPEts7qJIxZzYPxbzYwIDtZxHnn9orHpmh31Kc6a_u3OZozGfSMPtR__omWhWWJyNv36LS9OF0hyV5Ge2ul27EUQwKJJK80-mrHTZOUiNEE79a64LEXSWciCrD0DZTMNG3_1pMHyMDWqppxFNQdQ5__DQznnpFY1zg01uFSk0fzZoIFoTwg_5STqJp6EWmVLe48fKxcIrk9mRE4q5lc1jxaeEkXp6WUSw1JCoAY&gsessionid=ORL5Z-iqoZfSoKkIEFpx9gY1Xs2_ZDDgknV0RHye178LChTRZL8q_A#offer4
+   7. [directory quote] [indicative] Rs 2100/pcs ~ Rs 21,000 total
+      indiamart.com | Crompton Greaves Ceiling Fans, 1200 RPM, 3 Blades
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/proddetail/crompton-greaves-ceiling-fans-27443912691.html?srsltid=AY6E963_WkIsox1xMb69bxEjLuZDwefLFs9wzWsqIBuh-9l0YnHjgDCK#offer2
+   8. [directory quote] [indicative] Rs 2100/pcs ~ Rs 21,000 total
+      indiamart.com | Crompton Greaves Ceiling Fans Trader - Wholesaler / Distributor from B
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/concept-enterprise-bhilwara/crompton-fans.html?srsltid=AY6E961Ip34cFPZjMTAqUPq-SrDgixXSuO1vLXXJKuqKFh9o266aO6Me
+   9. [directory quote] [indicative] Rs 2600/pcs ~ Rs 26,000 total
+      tradeindia.com | Crompton Fans - Price, Dealers & Top Quality Fans in India
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/manufacturers/crompton-fans.html#offer8
+   10. [supplier] [firm] Rs 2700/pcs ~ Rs 27,000 total
+      google.com | 900mm Crompton High Speed Ceiling Fan, 3 Blades, 400 ...
+      https://www.google.com/goto?url=CAES2wEBxCJF10dRmN2JCO7MpkDtHZXhzXHePchKcglj0WhWxihJVSocwUkg8IbQ4eULugFkIPBDix7QCdnhra4mob18ZDBd11sR0sPH37iX6W31f5ZcjU0GeuvhzdzwRcl38KmwgxEBE_NAhnBTsaZgN3BOzRDij8WwSSloRkdRXGegApfSNYRCq6LhrlLGjOKwCrAg973FVFSfBJUP868lXZCkJeS9IVaPGSm3gCtdOVsft3msMq2qSp_WZZybjNbLIXXqPAyiEjQI5zufN4RJARRKfvv5g9yjq0l2Bcs&gsessionid=ORL5Z-iqoZfSoKkIEFpx9gY1Xs2_ZDDgknV0RHye178LChTRZL8q_A#offer5
+   11. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Crompton Ceiling Fan Trader - Wholesaler / Distributor from Bhilwara
+      ! Price looks unreliable, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/concept-enterprises-bhilwara/ceiling-fan.html?srsltid=AY6E961l-b7O3B5rVvndAfiMoEI2GCvi9bH6OoICgYjoZtYbXRtcRr13#offer10
+   12. [supplier] [quote] no price (ask quote)
+      google.com | Ceiling Fans in Bhilwara, Rajasthan
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAEScAHEIkXXaDg8EHgTPRz6_EejXLZExat0OrZifHC1rxxtx5_McFfRKsS6QLTlGoFANlCJl9062p9pKT9lgzqyUK_1xKD2xXEelJZqhv5lRKjfBY61oAmBc5mxUo0loBZUhmMbOwW-a77WwNs7H_tyQRU&gsessionid=ORL5Z-iqoZfSoKkIEFpx9gY1Xs2_ZDDgknV0RHye178LChTRZL8q_A
+   13. [supplier] [quote] no price (ask quote)
+      google.com | Adjustable Pedestal Fan - Shri Balaji Electronics
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAEShAEBxCJF1yU9sPaRUAd7cumc-0pYKqm6IrIvH9uyFF46SlP0Ko-Ws42gitsU2D3_DZiJwrxe31R4Tuo1cdzDzOJAh7Y7Frd4a4SlxLufD65aSIKzTzml44wpHgkwcxBITdgGsf6u6aRJPklRxZFRK5e39tqVrhexyTdsBnpKEPY25CTuXYA&gsessionid=xwnRHR9CcqXlQdu18tBAfcMatZFoxWTFM1SFewU3mzxwWnqfJcr57w
+   14. [supplier] [quote] no price (ask quote)
+      google.com | Designer Ceiling Fan In Junnar - Prices Manufacturers & Suppliers
+      ! No price found, ask the supplier for a quote
+      https://www.google.com/goto?url=CAESggEBxCJF1-JMOLYGgbiZyCNm3XhqzsvuG_BAYiz31md7tpKn7gsd3AbTBDZUBhbefNxiJAQRdxpRZfzELgRnSEuIOEwnQVv2hn15VTDCgagbBqoZQTIP4n3kks9AWEXkBgclP6RgPMmOyfkStjZr4_MkDWJNULTNEFcelUJQx6CuxyXf&gsessionid=xwnRHR9CcqXlQdu18tBAfcMatZFoxWTFM1SFewU3mzxwWnqfJcr57w
+   15. [supplier] [quote] no price (ask quote)
+      crompton.co.in | Dealer Locator - Crompton Greaves Consumer Electricals Limited
+      ! No price found, ask the supplier for a quote
+      https://www.crompton.co.in/pages/store-locator
+   16. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Crompton Greaves Ceiling Fans - Bhilwara - IndiaMART
+      ! Price looks unreliable, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/concept-enterprise-bhilwara/crompton-fans.html?srsltid=AY6E960LpSWBh-EGgKAaHSgVRabk3SVmo9iPdN7lnnWdSgk9s9abzdTK#offer1
+   17. [directory quote] [quote] no price (ask quote)
+      justdial.com | Fan Dealers in Bhilwara - Ceiling, Table & Exhaust Fans
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Fan-Dealers/nct-10199382
+   18. [directory quote] [quote] no price (ask quote)
+      justdial.com | Bldc Ceiling Fan in Bhilwara - Energy-Efficient, Stylish & Silent
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/jdmart/Bhilwara/Bldc-Ceiling-Fan/jdm-1572503-ent-2-27603181
+   19. [directory quote] [quote] no price (ask quote)
+      justdial.com | Top Bldc Ceiling Fan Importers in Bhilwara near me
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Bldc-Ceiling-Fan-Importers/nct-12264581
+   20. [directory quote] [quote] no price (ask quote)
+      tradeindia.com | Crompton 1200 Mm Sweep Ceiling Fan at 3200.00 INR in Bhilwara | Shri B
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/products/crompton-1200-mm-sweep-ceiling-fan-10600919.html
+   21. [directory quote] [quote] no price (ask quote)
+      justdial.com | Best Wall Mount Fan Dealers Crompton near me - Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Wall-Mount-Fan-Dealers-Crompton/nct-14266691
+   22. [directory quote] [quote] no price (ask quote)
+      justdial.com | Crompton Pedestal Fan Dealers in Bhilwara - Page 3
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Crompton-Pedestal-Fan-Dealers/nct-14265292/page-3
+   23. [directory quote] [quote] no price (ask quote)
+      tradeindia.com | Wall Mount Fan In Bhilwara - Tradeindia
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.tradeindia.com/bhilwara/wall-mount-fan-city-183713.html
+   24. [directory quote] [quote] no price (ask quote)
+      justdial.com | Top Decorative Ceiling Fan Dealers in Bhilwara near me
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Decorative-Ceiling-Fan-Dealers/nct-11486906
+   25. [directory quote] [quote] no price (ask quote)
+      justdial.com | Fan Dealers Crompton Greaves in Bhilwara - Page 2
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Fan-Dealers-Crompton-Greaves/nct-10199396/page-2
+   26. [directory quote] [quote] no price (ask quote)
+      justdial.com | Top Fan Dealers Crompton Greaves in Gangapur - Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Fan-Dealers-Crompton-Greaves-in-Gangapur/nct-10199396
+   27. [directory quote] [quote] no price (ask quote)
+      indiamart.com | Crompton Fans - Aura Ceiling Fan Trader - Wholesaler / Distributor fro
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.indiamart.com/mansingh-electric-stores/crompton-fans.html?srsltid=AY6E961sTiWpKHiwsKODoItkd_sYph9H72vF9UPVN2rlg3OVrHIknkRi
+   28. [directory quote] [quote] no price (ask quote)
+      justdial.com | Top Fan Dealers Crompton Greaves in Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Fan-Dealers-Crompton-Greaves/nct-10199396
+   29. [directory quote] [quote] no price (ask quote)
+      justdial.com | Top Ceiling Fan Dealers Crompton Greaves in Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Ceiling-Fan-Dealers-Crompton-Greaves/nct-10085056
+   30. [directory quote] [quote] no price (ask quote)
+      justdial.com | Best Fan Dealers Crompton near me - Bhilwara
+      ! No price found, ask the supplier for a quote
+      ! Directory listing, price is indicative. Confirm before ordering
+      https://www.justdial.com/Bhilwara/Fan-Dealers-Crompton/nct-11326533
+
+   --- RETAIL / OTHER (0) ---
+
+=== Summary ===
+items researched            : 3
+no suppliers at all         : 0 (0%)
+at least 1 listed price     : 3 (100%)
+at least 1 any price        : 3 (100%)
+at least 1 wholesale price  : 3 (100%)
+
+Review file: eval\results.csv

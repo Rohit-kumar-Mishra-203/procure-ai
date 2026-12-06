@@ -1,12 +1,14 @@
 import time
 from datetime import UTC, datetime, timedelta
 
+from langsmith.run_helpers import get_current_run_tree
 from sqlalchemy import select
 
 from procure_ai.config import settings
 from procure_ai.db import SessionLocal
 from procure_ai.models.db_models import Job
 from procure_ai.models.schemas import LineItem
+from procure_ai.observability import flush, traced, user_tag
 from procure_ai.services.research import run_research, run_research_items
 from procure_ai.usage import Usage, start_tracking
 
@@ -21,7 +23,20 @@ def _save_usage(job: Job, u: Usage) -> None:
     job.pages_fetched = u.pages_fetched
 
 
+@traced(
+    name="research_job",
+    run_type="chain",
+    process_inputs=lambda i: {"job_id": i.get("job_id")},
+)
 def run_job(job_id: str) -> None:
+    """Entry point for the worker. Traces the job and always sends the traces."""
+    try:
+        _run_job(job_id)
+    finally:
+        flush()  # the worker process may exit right after this job
+
+
+def _run_job(job_id: str) -> None:
     """Runs one research job and stores the result and its cost. Never raises."""
     with SessionLocal() as db:
         job = db.get(Job, job_id)
@@ -30,6 +45,11 @@ def run_job(job_id: str) -> None:
             return
         job.status = "running"
         db.commit()
+
+        rt = get_current_run_tree()
+        if rt is not None:
+            rt.metadata["user"] = user_tag(job.user_id)
+            rt.metadata["city"] = job.city
 
         usage = start_tracking()  # counts retries too, because they cost real money
         last_error = ""

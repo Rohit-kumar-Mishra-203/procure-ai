@@ -9,7 +9,7 @@ const inr = (n: number) =>
 const safeLink = (url: string) => /^https?:\/\//i.test(url);
 
 const CONF: Record<string, { label: string; cls: string }> = {
-  firm: { label: "Listed price", cls: "bg-green-100 text-green-800" },
+  firm: { label: "Listed wholesale price", cls: "bg-green-100 text-green-800" },
   indicative: { label: "Indicative", cls: "bg-amber-100 text-amber-800" },
   quote: { label: "Get quote", cls: "bg-gray-100 text-gray-700" },
 };
@@ -27,7 +27,7 @@ function quoteMessage(ir: ItemReport): string {
   const qty = [it.quantity, it.unit].filter((x) => x != null && x !== "").join(" ");
   return (
     `Namaste, mujhe ${qty} ${what} chahiye (delivery: ${ir.city}). ` +
-    `Kripya best rate, minimum order aur delivery charge bata dijiye. Dhanyavaad.`
+    `Kripya wholesale rate, minimum order aur delivery charge bata dijiye. Dhanyavaad.`
   ).replace(/\s+/g, " ");
 }
 
@@ -77,15 +77,7 @@ function QuoteActions({ ir, s }: { ir: ItemReport; s: Supplier }) {
   );
 }
 
-function FeedbackMenu({
-  jobId,
-  itemName,
-  link,
-}: {
-  jobId: string;
-  itemName: string;
-  link: string;
-}) {
+function FeedbackMenu({ jobId, itemName, link }: { jobId: string; itemName: string; link: string }) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState("");
@@ -93,12 +85,7 @@ function FeedbackMenu({
   async function send(kind: FeedbackKind) {
     setErr("");
     try {
-      await api.sendFeedback({
-        job_id: jobId,
-        item_name: itemName,
-        supplier_link: link,
-        kind,
-      });
+      await api.sendFeedback({ job_id: jobId, item_name: itemName, supplier_link: link, kind });
       setSent(true);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not send");
@@ -154,8 +141,13 @@ function SupplierRow({
             Best pick
           </div>
         )}
-        <div className="font-medium">{s.domain}</div>
-        <div className="text-xs text-gray-500">{s.price_type}</div>
+        <div className="font-medium">{s.company ?? s.domain}</div>
+        <div className="text-xs text-gray-500">
+          {[s.role && s.role !== "unknown" ? s.role : null, s.company_city]
+            .filter(Boolean)
+            .join(" · ") || s.price_type}
+        </div>
+        <div className="text-xs text-gray-400">via {s.domain}</div>
         {safeLink(s.link) && (
           <a
             href={s.link}
@@ -163,7 +155,7 @@ function SupplierRow({
             rel="noopener noreferrer"
             className="text-xs text-blue-600 underline"
           >
-            Open listing
+            Open listing for contact
           </a>
         )}
         {jobId && <FeedbackMenu jobId={jobId} itemName={ir.item.name} link={s.link} />}
@@ -192,7 +184,8 @@ function SupplierRow({
         {d?.delivery_terms && <div>Delivery: {d.delivery_terms}</div>}
         {d?.phone && <div>Phone: {d.phone}</div>}
         {d?.email && <div>Email: {d.email}</div>}
-        {!d && <span className="text-gray-400">No page details</span>}
+        {d?.address && <div>Address: {d.address}</div>}
+        {!d && <span className="text-gray-400">Contact is on the listing page</span>}
       </td>
       <td className="py-3 pr-3 text-xs">
         {s.reasons.map((r) => (
@@ -207,6 +200,71 @@ function SupplierRow({
   );
 }
 
+function ItemSection({ ir, jobId }: { ir: ItemReport; jobId?: string }) {
+  const unit = ir.item.base_unit ?? ir.item.unit ?? "unit";
+  const types = Object.entries(ir.typical_by_type);
+
+  return (
+    <section className="rounded-xl border border-gray-200 bg-white p-4">
+      <h3 className="text-lg font-semibold capitalize">
+        {[ir.item.brand, ir.item.name].filter(Boolean).join(" ")}
+        {ir.item.variety_or_spec ? ` (${ir.item.variety_or_spec})` : ""}
+        <span className="ml-2 text-sm font-normal normal-case text-gray-500">
+          {ir.item.quantity} {ir.item.unit} · {ir.city}
+        </span>
+      </h3>
+
+      {(types.length > 0 || ir.benchmark_range) && (
+        <div className="my-3 flex flex-wrap gap-2 text-sm">
+          {types.map(([t, v]) => (
+            <span key={t} className="rounded bg-gray-100 px-2 py-1">
+              Typical {t}: ₹{inr(v)}/{unit}
+            </span>
+          ))}
+          {ir.benchmark_range && (
+            <span className="rounded bg-blue-50 px-2 py-1">
+              Mandi reference (not a supplier price): ₹{inr(ir.benchmark_range[0])}–₹
+              {inr(ir.benchmark_range[1])}/{unit}
+            </span>
+          )}
+        </div>
+      )}
+
+      {ir.suppliers.length === 0 ? (
+        <p className="py-3 text-sm text-gray-500">
+          No wholesalers or manufacturers found. Try adding the brand or size and search again.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="text-xs uppercase text-gray-500">
+              <tr>
+                <th className="pb-2">Manufacturer / supplier</th>
+                <th className="pb-2">Wholesale price</th>
+                <th className="pb-2">Details and contact</th>
+                <th className="pb-2">Why</th>
+                <th className="pb-2 text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ir.suppliers.map((s) => (
+                <SupplierRow
+                  key={s.link}
+                  s={s}
+                  unit={unit}
+                  ir={ir}
+                  best={ir.best_pick_link === s.link}
+                  jobId={jobId}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function ReportView({ report, jobId }: { report: Report; jobId?: string }) {
   return (
     <div className="space-y-8 text-gray-900">
@@ -215,71 +273,9 @@ export default function ReportView({ report, jobId }: { report: Report; jobId?: 
           <strong>Assumptions:</strong> {report.assumptions.join(" · ")}
         </div>
       )}
-
-      {report.items.map((ir, i) => {
-        const unit = ir.item.base_unit ?? ir.item.unit ?? "unit";
-        const types = Object.entries(ir.typical_by_type);
-        return (
-          <section key={i} className="rounded-xl border border-gray-200 bg-white p-4">
-            <h3 className="text-lg font-semibold capitalize">
-              {[ir.item.brand, ir.item.name].filter(Boolean).join(" ")}
-              {ir.item.variety_or_spec ? ` (${ir.item.variety_or_spec})` : ""}
-              <span className="ml-2 text-sm font-normal normal-case text-gray-500">
-                {ir.item.quantity} {ir.item.unit} · {ir.city}
-              </span>
-            </h3>
-
-            {(types.length > 0 || ir.benchmark_range) && (
-              <div className="my-3 flex flex-wrap gap-2 text-sm">
-                {types.map(([t, v]) => (
-                  <span key={t} className="rounded bg-gray-100 px-2 py-1">
-                    Typical {t}: ₹{inr(v)}/{unit}
-                  </span>
-                ))}
-                {ir.benchmark_range && (
-                  <span className="rounded bg-blue-50 px-2 py-1">
-                    Mandi reference (not a supplier price): ₹{inr(ir.benchmark_range[0])}–₹
-                    {inr(ir.benchmark_range[1])}/{unit}
-                  </span>
-                )}
-              </div>
-            )}
-
-            {ir.suppliers.length === 0 ? (
-              <p className="py-3 text-sm text-gray-500">
-                No matching suppliers found. Try adding the brand or size and search again.
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] text-left text-sm">
-                  <thead className="text-xs uppercase text-gray-500">
-                    <tr>
-                      <th className="pb-2">Supplier</th>
-                      <th className="pb-2">Price</th>
-                      <th className="pb-2">Details</th>
-                      <th className="pb-2">Why</th>
-                      <th className="pb-2 text-right">Score</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ir.suppliers.map((s) => (
-                      <SupplierRow
-                        key={s.link}
-                        s={s}
-                        unit={unit}
-                        ir={ir}
-                        best={ir.best_pick_link === s.link}
-                        jobId={jobId}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        );
-      })}
-
+      {report.items.map((ir, i) => (
+        <ItemSection key={i} ir={ir} jobId={jobId} />
+      ))}
       <p className="text-xs text-gray-500">{report.disclaimer}</p>
     </div>
   );

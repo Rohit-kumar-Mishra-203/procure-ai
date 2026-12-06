@@ -10,9 +10,10 @@ from groq import Groq
 from procure_ai import cache
 from procure_ai.config import settings
 from procure_ai.models.schemas import SupplierCandidate, SupplierDetails
+from procure_ai.observability import instrument
 from procure_ai.usage import record_groq, record_page
 
-client = Groq(api_key=settings.groq_api_key, max_retries=5)
+client = instrument(Groq(api_key=settings.groq_api_key, max_retries=5))
 UA = "ProcureAIBot/0.1 (price comparison research)"
 
 # marketplaces that block bots or forbid scraping: show the link only

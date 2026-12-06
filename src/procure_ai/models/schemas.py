@@ -41,14 +41,18 @@ class SupplierCandidate(BaseModel):
     domain: str
     snippet: str | None = None
     price_text: str | None = None  # raw, like "₹1,250"
-    source: str | None = None  # seller name from Shopping results
+    source: str | None = None
     rating: float | None = None
     rating_count: int | None = None
     origin: str  # "shopping" or "organic"
     kind: str = "seller"  # seller | directory | price_info
-    price_per_base: float | None = None  # price per kg / per l / per pc
+    price_per_base: float | None = None
     price_base_unit: str | None = None
     details: SupplierDetails | None = None
+    # read from the title and snippet only
+    company: str | None = None
+    company_city: str | None = None
+    role: str | None = None  # manufacturer | wholesaler | trader | retailer | unknown
 
 
 class RankedSupplier(BaseModel):
@@ -58,6 +62,9 @@ class RankedSupplier(BaseModel):
     price_type: str
     price_status: str  # ok | outlier | no price | ...
     confidence: str = "quote"  # firm | indicative | quote
+    company: str | None = None
+    company_city: str | None = None
+    role: str | None = None
     price_per_base: float | None = None
     base_unit: str | None = None
     est_total: float | None = None

@@ -4,10 +4,11 @@ from groq import Groq
 
 from procure_ai.config import settings
 from procure_ai.models.schemas import SupplierCandidate
+from procure_ai.observability import instrument
 from procure_ai.services.units import UNIT_MAP
 from procure_ai.usage import record_groq
 
-client = Groq(api_key=settings.groq_api_key, max_retries=5)
+client = instrument(Groq(api_key=settings.groq_api_key, max_retries=5))
 
 PROMPT = """You read product listings and extract price facts. Return ONLY JSON:
 {"rows": [{"id": int, "price": number or null, "pack_size": number or null,

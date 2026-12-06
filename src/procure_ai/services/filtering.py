@@ -158,11 +158,12 @@ def is_relevant(
     title_toks = set(_tokens(_norm(title)))
     text_toks = set(_tokens(_norm(text)))
 
+    # directory pages often keep the brand and details in the snippet, so look in both
+    if brand_toks and not all(_has(text_toks, t) for t in brand_toks):
+        return False
+
     if category == "packed":
-        if brand_toks:
-            if not all(_has(title_toks, t) for t in brand_toks):
-                return False
-        elif name_toks and not any(_has(text_toks, t) for t in name_toks):
+        if not brand_toks and name_toks and not any(_has(text_toks, t) for t in name_toks):
             return False
         if any(w in title_toks and w not in wanted_toks for w in ACCESSORY_WORDS):
             return False
@@ -172,10 +173,10 @@ def is_relevant(
             return False
     elif category == "industrial":
         # "pvc pipe" -> the head word "pipe" must be present; size is checked below
-        if name_toks and not _has(title_toks, name_toks[-1]):
+        if name_toks and not _has(text_toks, name_toks[-1]):
             return False
     else:
-        if name_toks and not all(_has(title_toks, t) for t in name_toks):
+        if name_toks and not all(_has(text_toks, t) for t in name_toks):
             return False
         if any(w in title_toks and w not in wanted_toks for w in BAD_WORDS):
             return False

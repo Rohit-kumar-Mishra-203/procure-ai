@@ -30,6 +30,9 @@ export type Supplier = {
   link: string;
   price_type: string;
   price_status: string;
+  company?: string | null;
+  company_city?: string | null;
+  role?: string | null;
   confidence?: "firm" | "indicative" | "quote"; // missing in jobs made before this upgrade
   price_per_base: number | null;
   base_unit: string | null;
