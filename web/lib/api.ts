@@ -1,5 +1,5 @@
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
-const TOKEN_KEY = "procure_token";
+// The browser always talks to /api on its own domain (proxy in dev, Caddy in production).
+const API = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
 export class ApiError extends Error {
   status: number;
@@ -9,10 +9,48 @@ export class ApiError extends Error {
   }
 }
 
-export const getToken = (): string | null =>
-  typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY);
-export const setToken = (t: string) => localStorage.setItem(TOKEN_KEY, t);
-export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+// The short-lived access token lives only in memory. The long session is an
+// httpOnly cookie that JavaScript cannot read.
+let accessToken: string | null = null;
+let onAuthLost: (() => void) | null = null;
+let refreshing: Promise<boolean> | null = null;
+
+export const setAuthLostHandler = (fn: () => void) => {
+  onAuthLost = fn;
+};
+
+async function refreshAccess(): Promise<boolean> {
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        const res = await fetch(`${API}/auth/refresh`, {
+          method: "POST",
+          credentials: "include",
+        });
+        if (!res.ok) return false;
+        const body = (await res.json()) as { access_token: string };
+        accessToken = body.access_token;
+        return true;
+      } catch {
+        return false;
+      }
+    })().finally(() => {
+      refreshing = null;
+    });
+  }
+  return refreshing;
+}
+
+/** Called once when the page opens: is there a valid session cookie? */
+export const restoreSession = () => refreshAccess();
+
+/** Log out: forget the token here and revoke the session on the server. */
+export function clearToken() {
+  accessToken = null;
+  void fetch(`${API}/auth/logout`, { method: "POST", credentials: "include" }).catch(
+    () => undefined
+  );
+}
 
 export type Details = {
   availability: string | null;
@@ -30,10 +68,10 @@ export type Supplier = {
   link: string;
   price_type: string;
   price_status: string;
+  confidence?: "firm" | "indicative" | "quote";
   company?: string | null;
   company_city?: string | null;
   role?: string | null;
-  confidence?: "firm" | "indicative" | "quote"; // missing in jobs made before this upgrade
   price_per_base: number | null;
   base_unit: string | null;
   est_total: number | null;
@@ -130,16 +168,23 @@ export type FeedbackKind =
   | "good"
   | "other";
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
   const headers = new Headers(init.headers);
-  const token = getToken();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
 
   let res: Response;
   try {
-    res = await fetch(`${API}${path}`, { ...init, headers });
+    res = await fetch(`${API}${path}`, { ...init, headers, credentials: "include" });
   } catch {
-    throw new ApiError(0, "Cannot reach the server. Is the API running?");
+    throw new ApiError(0, "Cannot reach the server. Check your internet connection.");
+  }
+
+  // access token expired: renew it quietly and repeat the request once
+  if (res.status === 401 && retry && path !== "/auth/login") {
+    if (await refreshAccess()) return request<T>(path, init, false);
+    accessToken = null;
+    onAuthLost?.();
+    throw new ApiError(401, "Your session has ended. Please log in again.");
   }
 
   if (!res.ok) {
@@ -152,7 +197,6 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     } catch {
       /* keep the default message */
     }
-    if (res.status === 401 && token) clearToken();
     throw new ApiError(res.status, message);
   }
   return res.json() as Promise<T>;
@@ -175,7 +219,7 @@ export const api = {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body,
     });
-    setToken(r.access_token);
+    accessToken = r.access_token;
   },
 
   extract: (text: string) => request<Extraction>("/extract", json({ text })),

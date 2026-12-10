@@ -20,7 +20,8 @@ class Settings(BaseSettings):
 
     jwt_secret: str = ""
     jwt_algorithm: str = "HS256"
-    access_token_minutes: int = 60
+    access_token_minutes: int = 15  # short: renewed silently by the refresh cookie
+    refresh_token_days: int = 30  # sliding: every use extends it
 
     redis_url: str = "redis://localhost:6379/0"
     job_timeout_seconds: int = 900
