@@ -13,3 +13,12 @@ wheels/
 report.json
 web/.env.local
 eval/results.csv
+
+.env
+.venv
+.git
+__pycache__
+*.pyc
+report.json
+eval
+web
